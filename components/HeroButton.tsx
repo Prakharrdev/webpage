@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
 type HeroButtonProps = {
   text?: string;
   href?: string;
@@ -13,8 +11,6 @@ export default function HeroButton({
   href = "/home",
   className = "" 
 }: HeroButtonProps) {
-  const router = useRouter();
-
   const handleClick = () => {
     window.location.href = href;
   };

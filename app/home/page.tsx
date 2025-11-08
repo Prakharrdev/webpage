@@ -32,23 +32,24 @@ export default function Home() {
         />
       </div>
 
-      {/* Navigation Bar - Top Right */}
-      <div className="absolute top-0 right-0 w-auto z-50">
+      {/* Navigation Bar - Top */}
+      <div className="relative z-50 w-full">
         <PillNav
           logo="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%238b5cf6'/%3E%3C/svg%3E"
           logoAlt="Home"
           items={navItems}
-          baseColor="rgba(7, 17, 36, 0.8)"
+          baseColor="rgba(11, 18, 32, 0.9)"
           pillColor="#8b5cf6"
           pillTextColor="#ffffff"
           hoveredPillTextColor="#000000"
+          className="pr-8"
         />
       </div>
 
       {/* Content */}
       <div className="absolute inset-0 z-10 overflow-y-auto pt-24">
         <div className="min-h-screen p-8">
-          <header className="mb-12">
+          <header className="mb-12 mt-12">
             <h1 className="text-6xl font-bold text-white mb-2 drop-shadow-[0_0_30px_rgba(139,92,246,0.5)]">
               Home Page
             </h1>
