@@ -1,34 +1,30 @@
 "use client";
 
-import PillNav from "../../components/PillNav";
-import Footer from "../../components/Footer";
 import { GridScan } from "../../components/GridScan";
+import PillNav from "../../components/PillNav";
 
 export default function Home() {
-  const items = [
-    { label: 'Home', href: '/' },
+  const navItems = [
+    { label: 'Home', href: '/home' },
     { label: 'About', href: '/about' },
-    { label: 'Conferences', href: '/conferences' },
-    { label: 'Publications', href: '/publications' },
-    { label: 'Members', href: '/members' },
-    { label: 'Information', href: '/information' },
-    { label: 'Contact', href: '/contact' },
-    { label: 'Login', href: '/login' }
+    { label: 'Services', href: '/services' },
+    { label: 'Portfolio', href: '/portfolio' },
+    { label: 'Contact', href: '/contact' }
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent relative">
-      {/* background grid scan - fixed so it always fills the viewport */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
+    <div className="fixed inset-0 w-full h-full bg-black">
+      {/* GridScan Background */}
+      <div className="absolute inset-0 z-0">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
           linesColor="#8b5cf6"
           scanColor="#ff66cc"
-          gridScale={0.18}
+          gridScale={0.2}
           lineJitter={0.02}
-          lineThickness={0.9}
+          lineThickness={1}
           scanOpacity={0.6}
           scanGlow={1.2}
           bloomIntensity={0.6}
@@ -36,39 +32,61 @@ export default function Home() {
         />
       </div>
 
-      <header className="sticky top-0 z-50">
+      {/* Navigation Bar - Top Right */}
+      <div className="absolute top-0 right-0 w-auto z-50">
         <PillNav
-          logo="/next.svg"
-          items={items}
-          className="p-4"
-          baseColor="#071124"
-          pillColor="#0b1220"
+          logo="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%238b5cf6'/%3E%3C/svg%3E"
+          logoAlt="Home"
+          items={navItems}
+          baseColor="rgba(7, 17, 36, 0.8)"
+          pillColor="#8b5cf6"
           pillTextColor="#ffffff"
-          hoveredPillTextColor="#111827"
+          hoveredPillTextColor="#000000"
         />
-      </header>
+      </div>
 
-  <main className="flex-1 overflow-y-auto p-8 max-w-6xl mx-auto relative z-10 text-white">
-        <section className="py-16">
-          <h2 className="text-5xl font-extrabold text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]">Home</h2>
-          <p className="mt-4 text-lg text-white/85">This is the home page content. Scroll to see more.</p>
+      {/* Content */}
+      <div className="absolute inset-0 z-10 overflow-y-auto pt-24">
+        <div className="min-h-screen p-8">
+          <header className="mb-12">
+            <h1 className="text-6xl font-bold text-white mb-2 drop-shadow-[0_0_30px_rgba(139,92,246,0.5)]">
+              Home Page
+            </h1>
+            <p className="text-xl text-white/80">Welcome to the main page</p>
+          </header>
 
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="rounded-lg p-6 bg-white/6 text-white/90 shadow-md">Content block A</div>
-            <div className="rounded-lg p-6 bg-white/6 text-white/90 shadow-md">Content block B</div>
-            <div className="rounded-lg p-6 bg-white/6 text-white/90 shadow-md">Content block C</div>
-            <div className="rounded-lg p-6 bg-white/6 text-white/90 shadow-md">Content block D</div>
-          </div>
-        </section>
+          <main className="max-w-4xl">
+            <section className="mb-16">
+              <h2 className="text-3xl font-semibold text-white mb-6">Content Section</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                  <h3 className="text-xl font-semibold text-white mb-2">Block 1</h3>
+                  <p className="text-white/70">Some content here</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                  <h3 className="text-xl font-semibold text-white mb-2">Block 2</h3>
+                  <p className="text-white/70">Some content here</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                  <h3 className="text-xl font-semibold text-white mb-2">Block 3</h3>
+                  <p className="text-white/70">Some content here</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
+                  <h3 className="text-xl font-semibold text-white mb-2">Block 4</h3>
+                  <p className="text-white/70">Some content here</p>
+                </div>
+              </div>
+            </section>
 
-        <section className="py-16">
-          <h3 className="text-2xl font-semibold">More</h3>
-          <p className="mt-4">Additional content to demonstrate scrolling.</p>
-          <div style={{ height: 800 }} />
-        </section>
-      </main>
-
-      <Footer />
+            <section className="mb-16">
+              <h2 className="text-3xl font-semibold text-white mb-4">More Content</h2>
+              <p className="text-white/80 text-lg">Scroll to see more...</p>
+              <div className="h-96"></div>
+              <p className="text-white/60">You scrolled down!</p>
+            </section>
+          </main>
+        </div>
+      </div>
     </div>
   );
 }

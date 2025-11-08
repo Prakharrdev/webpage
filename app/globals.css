@@ -116,19 +116,26 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html, body {
+    /* Ensure full height so GridScan or flex centering doesn't collapse */
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
   body {
     @apply bg-background text-foreground;
     /* full-page decorative background behind everything */
     position: relative;
   }
 
-  html, body, #__next, body > div:first-child {
-    /* Ensure full height so GridScan or flex centering doesn't collapse */
+  #__next {
+    /* Next.js app wrapper must also be full height */
     min-height: 100%;
-  }
-
-  html, body {
-    height: 100%;
+    width: 100%;
   }
 
   /* decorative background layer so the background covers whole viewport regardless of content */
