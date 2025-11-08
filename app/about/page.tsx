@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Footer from "../../components/Footer";
 
 // Dynamically import Hyperspeed to avoid SSR issues
 const Hyperspeed = dynamic(() => import("../../components/Hyperspeed"), {
@@ -54,8 +55,9 @@ export default function AboutPage() {
       </div>
 
       {/* Scrollable Content */}
-      <div className="absolute inset-0 z-10 overflow-y-auto">
-        <div className="min-h-screen flex flex-col items-center justify-start p-8 pt-20">
+            {/* Content */}
+      <div className="absolute inset-0 z-10 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-500/50 scrollbar-track-transparent">
+        <div className="min-h-screen flex flex-col items-center justify-start px-4 md:px-8 pt-20 pb-4">
           {/* Back Link */}
           <a
             href="/home"
@@ -166,8 +168,8 @@ export default function AboutPage() {
               </div>
             </div>
 
-            {/* Bottom Spacing */}
-            <div className="h-20"></div>
+            {/* Footer */}
+            <Footer />
           </div>
         </div>
       </div>

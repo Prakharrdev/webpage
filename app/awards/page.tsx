@@ -1,6 +1,7 @@
 "use client";
 
 import { GridScan } from "../../components/GridScan";
+import Footer from "../../components/Footer";
 
 export default function AwardsPage() {
   const awards = [
@@ -69,26 +70,26 @@ export default function AwardsPage() {
   return (
     <div className="fixed inset-0 w-full h-full bg-black overflow-hidden">
       {/* GridScan Background */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-60">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
-          linesColor="#332278ff"
-          scanColor="#4e25c7ff"
+          linesColor="#6750a2"
+          scanColor="#8b5cf6"
           gridScale={0.2}
-          lineJitter={0.02}
-          lineThickness={1}
-          scanOpacity={0.6}
-          scanGlow={1.2}
-          bloomIntensity={0.6}
-          noiseIntensity={0.02}
+          lineJitter={0.015}
+          lineThickness={0.8}
+          scanOpacity={0.35}
+          scanGlow={0.8}
+          bloomIntensity={0.35}
+          noiseIntensity={0.012}
         />
       </div>
 
       {/* Content */}
-      <div className="absolute inset-0 z-10 overflow-y-auto">
-        <div className="min-h-screen p-8">
+      <div className="absolute inset-0 z-10 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-500/50 scrollbar-track-transparent">
+        <div className="min-h-screen px-4 md:px-8 pb-4">
           {/* Header */}
           <div className="mb-12 mt-12 text-center">
             <a href="/home" className="inline-block mb-6 text-purple-400 hover:text-purple-300 transition-colors">
@@ -145,6 +146,9 @@ export default function AwardsPage() {
               </div>
             ))}
           </div>
+
+          {/* Footer */}
+          <Footer />
         </div>
       </div>
     </div>

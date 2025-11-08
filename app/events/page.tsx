@@ -2,6 +2,7 @@
 
 import { GridScan } from "../../components/GridScan";
 import ChromaGrid from "../../components/ChromaGrid";
+import Footer from "../../components/Footer";
 
 export default function EventsPage() {
   const events = [
@@ -44,7 +45,7 @@ export default function EventsPage() {
   ];
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-black overflow-hidden">
+    <div className="fixed inset-0 w-full h-full bg-black">
       {/* GridScan Background */}
       <div className="absolute inset-0 z-0">
         <GridScan
@@ -63,32 +64,37 @@ export default function EventsPage() {
         />
       </div>
 
-      {/* Content */}
-      <div className="absolute inset-0 z-10 flex flex-col">
-        {/* Header */}
-        <div className="flex-shrink-0 pt-8 pb-6 px-8 text-center">
-          <a href="/home" className="inline-block mb-4 text-purple-400 hover:text-purple-300 transition-colors text-sm">
-            ← Back to Home
-          </a>
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-2 drop-shadow-[0_0_30px_rgba(139,92,246,0.5)]">
-            Major Events
-          </h1>
-          <p className="text-lg md:text-xl text-white/80">Discover our flagship events</p>
-        </div>
-
-        {/* ChromaGrid Container */}
-        <div className="flex-1 flex items-center justify-center px-4 pb-8 overflow-hidden">
-          <div className="w-full max-w-[95vw] h-full flex items-center justify-center">
-            <ChromaGrid
-              items={events}
-              columns={4}
-              rows={1}
-              radius={250}
-              damping={0.45}
-              fadeOut={0.6}
-              ease="power3.out"
-            />
+      {/* Content - Made Scrollable */}
+      <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-purple-500/50 scrollbar-track-transparent">
+        <div className="min-h-screen flex flex-col px-4 md:px-8">
+          {/* Header */}
+          <div className="flex-shrink-0 pt-8 pb-6 text-center">
+            <a href="/home" className="inline-block mb-4 text-purple-400 hover:text-purple-300 transition-colors text-sm">
+              ← Back to Home
+            </a>
+            <h1 className="text-5xl md:text-6xl font-bold text-white mb-2 drop-shadow-[0_0_30px_rgba(139,92,246,0.5)]">
+              Major Events
+            </h1>
+            <p className="text-lg md:text-xl text-white/80">Discover our flagship events</p>
           </div>
+
+          {/* ChromaGrid Container */}
+          <div className="flex-1 flex items-center justify-center pb-8 min-h-[600px]">
+            <div className="w-full max-w-[95vw] h-full flex items-center justify-center">
+              <ChromaGrid
+                items={events}
+                columns={4}
+                rows={1}
+                radius={250}
+                damping={0.45}
+                fadeOut={0.6}
+                ease="power3.out"
+              />
+            </div>
+          </div>
+
+          {/* Footer */}
+          <Footer />
         </div>
       </div>
     </div>
