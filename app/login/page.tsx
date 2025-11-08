@@ -8,6 +8,7 @@ import FaultyTerminal from "../../components/FaultyTerminal";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -22,9 +23,19 @@ export default function LoginPage() {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: {
+          persistSession: rememberMe,
+        }
       });
 
       if (error) throw error;
+
+      // Store remember me preference
+      if (rememberMe) {
+        localStorage.setItem('rememberMe', 'true');
+      } else {
+        localStorage.removeItem('rememberMe');
+      }
 
       router.refresh();
       window.location.href = "/dashboard";
@@ -57,7 +68,7 @@ export default function LoginPage() {
         brightness={1}
       />
     </div>
-  ), []); // Empty dependency array means it only renders once
+  ), []);
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
@@ -103,6 +114,23 @@ export default function LoginPage() {
                     required
                     disabled={loading}
                   />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="rememberMe"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 bg-black/40 border-emerald-500/30 rounded accent-emerald-500 focus:ring-2 focus:ring-emerald-500/50 cursor-pointer"
+                    disabled={loading}
+                  />
+                  <label
+                    htmlFor="rememberMe"
+                    className="text-sm text-emerald-300/80 cursor-pointer hover:text-emerald-300 transition-colors select-none"
+                  >
+                    Remember me
+                  </label>
                 </div>
 
                 <button
