@@ -7,9 +7,8 @@ export default function Home() {
   const navItems = [
     { label: 'Home', href: '/home' },
     { label: 'About', href: '/about' },
-    { label: 'Event', href: '/event' },
+    { label: 'Events', href: '/events' },
     { label: 'Awards', href: '/awards' },
-    { label: 'Portfolio', href: '/portfolio' },
     { label: 'Team', href: '/team' },
     { label: 'Login', href: '/login' }
   ];
