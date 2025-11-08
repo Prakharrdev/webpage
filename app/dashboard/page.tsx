@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "../../lib/supabase/client";
 import { GridScan } from "../../components/GridScan";
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 export default function DashboardPage() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
