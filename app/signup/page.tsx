@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { GridScan } from "../../components/GridScan";
+import FaultyTerminal from "../../components/FaultyTerminal";
 
 export default function SignupPage() {
   const [formData, setFormData] = useState({
@@ -118,20 +118,25 @@ export default function SignupPage() {
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
-      {/* GridScan Background */}
+      {/* FaultyTerminal Background */}
       <div className="absolute inset-0 z-0">
-        <GridScan
-          enableWebcam={false}
-          showPreview={false}
-          enablePost={true}
-          linesColor="#8b5cf6"
-          scanColor="#ff66cc"
-          gridScale={0.2}
-          lineJitter={0.02}
-          lineThickness={1}
-          scanOpacity={0.6}
-          scanGlow={1.0}
-          bloomIntensity={0.5}
+        <FaultyTerminal
+          scale={1}
+          gridMul={[2, 1]}
+          digitSize={1.5}
+          timeScale={0.3}
+          scanlineIntensity={0.3}
+          glitchAmount={1}
+          flickerAmount={1}
+          noiseAmp={1}
+          chromaticAberration={2}
+          dither={1}
+          curvature={0.2}
+          tint="#00ff88"
+          mouseReact={true}
+          mouseStrength={0.2}
+          pageLoadAnimation={true}
+          brightness={1}
         />
       </div>
 
@@ -160,20 +165,20 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("name", e.target.value)}
                     onFocus={() => setFocused({ ...focused, name: true })}
                     onBlur={() => setFocused({ ...focused, name: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Name"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.name || focused.name
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Name (max 32)
                   </label>
-                  <span className="absolute right-3 top-2 text-[10px] text-white/40">
+                  <span className="absolute right-3 top-2 text-[10px] text-emerald-300/40">
                     {formData.name.length}/32
                   </span>
                 </div>
@@ -186,15 +191,15 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("registrationNumber", e.target.value)}
                     onFocus={() => setFocused({ ...focused, registrationNumber: true })}
                     onBlur={() => setFocused({ ...focused, registrationNumber: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Registration Number"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.registrationNumber || focused.registrationNumber
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Registration Number
@@ -209,15 +214,15 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("email", e.target.value)}
                     onFocus={() => setFocused({ ...focused, email: true })}
                     onBlur={() => setFocused({ ...focused, email: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Email"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.email || focused.email
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Email
@@ -232,20 +237,20 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("mobile", e.target.value)}
                     onFocus={() => setFocused({ ...focused, mobile: true })}
                     onBlur={() => setFocused({ ...focused, mobile: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Mobile Number"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.mobile || focused.mobile
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Mobile (10 digits)
                   </label>
-                  <span className="absolute right-3 top-2 text-[10px] text-white/40">
+                  <span className="absolute right-3 top-2 text-[10px] text-emerald-300/40">
                     {formData.mobile.length}/10
                   </span>
                 </div>
@@ -258,15 +263,15 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("password", e.target.value)}
                     onFocus={() => setFocused({ ...focused, password: true })}
                     onBlur={() => setFocused({ ...focused, password: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Password"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.password || focused.password
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Password
@@ -276,25 +281,25 @@ export default function SignupPage() {
                 {/* Password Requirements */}
                 {formData.password && (
                   <div className="space-y-0.5 text-[10px] px-2">
-                    <div className={`flex items-center gap-2 transition-colors ${passwordValidation.length ? "text-green-400" : "text-white/60"}`}>
+                    <div className={`flex items-center gap-1 ${passwordValidation.length ? "text-green-400" : "text-emerald-300/40"}`}>
                       <span>{passwordValidation.length ? "✓" : "○"}</span>
                       <span>8-32 characters</span>
                     </div>
-                    <div className={`flex items-center gap-2 transition-colors ${passwordValidation.uppercase ? "text-green-400" : "text-white/60"}`}>
+                    <div className={`flex items-center gap-1 ${passwordValidation.uppercase ? "text-green-400" : "text-emerald-300/40"}`}>
                       <span>{passwordValidation.uppercase ? "✓" : "○"}</span>
                       <span>One uppercase letter</span>
                     </div>
-                    <div className={`flex items-center gap-2 transition-colors ${passwordValidation.lowercase ? "text-green-400" : "text-white/60"}`}>
+                    <div className={`flex items-center gap-1 ${passwordValidation.lowercase ? "text-green-400" : "text-emerald-300/40"}`}>
                       <span>{passwordValidation.lowercase ? "✓" : "○"}</span>
                       <span>One lowercase letter</span>
                     </div>
-                    <div className={`flex items-center gap-2 transition-colors ${passwordValidation.number ? "text-green-400" : "text-white/60"}`}>
+                    <div className={`flex items-center gap-1 ${passwordValidation.number ? "text-green-400" : "text-emerald-300/40"}`}>
                       <span>{passwordValidation.number ? "✓" : "○"}</span>
                       <span>One number</span>
                     </div>
-                    <div className={`flex items-center gap-2 transition-colors ${passwordValidation.special ? "text-green-400" : "text-white/60"}`}>
+                    <div className={`flex items-center gap-1 ${passwordValidation.special ? "text-green-400" : "text-emerald-300/40"}`}>
                       <span>{passwordValidation.special ? "✓" : "○"}</span>
-                      <span>One special character (!@#$%^&*...)</span>
+                      <span>One special character</span>
                     </div>
                   </div>
                 )}
@@ -307,15 +312,15 @@ export default function SignupPage() {
                     onChange={(e) => handleChange("confirmPassword", e.target.value)}
                     onFocus={() => setFocused({ ...focused, confirmPassword: true })}
                     onBlur={() => setFocused({ ...focused, confirmPassword: false })}
-                    className="w-full px-3 py-2 bg-white/5 border border-white/20 rounded-lg text-white text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-all duration-300 backdrop-blur-sm"
+                    className="w-full px-3 py-2 bg-black/40 border border-emerald-500/30 rounded-lg text-emerald-100 text-xs placeholder-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 backdrop-blur-sm"
                     placeholder="Confirm Password"
                     required
                   />
                   <label
                     className={`absolute left-3 transition-all duration-300 pointer-events-none ${
                       formData.confirmPassword || focused.confirmPassword
-                        ? "top-0.5 text-[10px] text-purple-400"
-                        : "top-2 text-xs text-white/60"
+                        ? "top-0.5 text-[10px] text-emerald-400"
+                        : "top-2 text-xs text-emerald-300/60"
                     }`}
                   >
                     Confirm Password
@@ -340,10 +345,10 @@ export default function SignupPage() {
                 )}
 
                 {/* Captcha */}
-                <div className="mt-3 p-3 bg-white/5 rounded-lg border border-white/20">
-                  <p className="text-white/80 mb-2 text-center text-xs">Verify you're human</p>
+                <div className="mt-3 p-3 bg-black/40 rounded-lg border border-emerald-500/30">
+                  <p className="text-emerald-300/80 mb-2 text-center text-xs">Verify you're human</p>
                   <div className="flex items-center gap-2 justify-center">
-                    <div className="text-base font-bold text-white bg-white/10 px-3 py-1.5 rounded-md border border-white/20">
+                    <div className="text-base font-bold text-emerald-400 bg-black/40 px-3 py-1.5 rounded-md border border-emerald-500/30">
                       {captcha.num1} + {captcha.num2} = ?
                     </div>
                     <input
@@ -351,14 +356,14 @@ export default function SignupPage() {
                       value={captchaInput}
                       onChange={(e) => setCaptchaInput(e.target.value)}
                       disabled={captchaVerified}
-                      className="w-16 px-2 py-1.5 bg-white/5 border border-white/20 rounded-md text-white text-xs text-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-16 px-2 py-1.5 bg-black/40 border border-emerald-500/30 rounded-md text-emerald-100 text-xs text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       placeholder="?"
                     />
                     {!captchaVerified ? (
                       <button
                         type="button"
                         onClick={verifyCaptcha}
-                        className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold rounded-md transition-all"
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-md transition-all"
                       >
                         Verify
                       </button>
@@ -373,7 +378,7 @@ export default function SignupPage() {
                     <button
                       type="button"
                       onClick={generateCaptcha}
-                      className="mt-1.5 text-purple-400 hover:text-purple-300 text-[10px] mx-auto block"
+                      className="mt-1.5 text-emerald-400 hover:text-emerald-300 text-[10px] mx-auto block"
                     >
                       New question
                     </button>
@@ -384,16 +389,16 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={!captchaVerified || !allPasswordValid || !passwordsMatch}
-                  className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white text-xs font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   Sign Up
                 </button>
               </form>
 
               {/* Login Link */}
-              <p className="mt-3 text-center text-white/60 text-[10px]">
+              <p className="mt-3 text-center text-emerald-300/60 text-[10px]">
                 Already have an account?{" "}
-                <a href="/login" className="text-purple-400 hover:text-purple-300 transition-colors font-semibold">
+                <a href="/login" className="text-emerald-400 hover:text-emerald-300 transition-colors font-semibold">
                   Sign in
                 </a>
               </p>

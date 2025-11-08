@@ -8,7 +8,7 @@ export default function Home() {
     { label: 'Home', href: '/home' },
     { label: 'About', href: '/about' },
     { label: 'Event', href: '/event' },
-    { label: 'Blog', href: '/blog' },
+    { label: 'Awards', href: '/awards' },
     { label: 'Portfolio', href: '/portfolio' },
     { label: 'Contact', href: '/contact' },
     { label: 'Login', href: '/login' }
