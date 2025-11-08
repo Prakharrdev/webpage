@@ -10,7 +10,7 @@ export default function Home() {
     { label: 'Event', href: '/event' },
     { label: 'Awards', href: '/awards' },
     { label: 'Portfolio', href: '/portfolio' },
-    { label: 'Contact', href: '/contact' },
+    { label: 'Team', href: '/team' },
     { label: 'Login', href: '/login' }
   ];
 

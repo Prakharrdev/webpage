@@ -151,4 +151,18 @@
     pointer-events: none;
     transition: opacity 0.4s ease;
   }
+
+  /* FlowingMenu marquee animation */
+  @keyframes marquee {
+    from {
+      transform: translateX(0%);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 15s linear infinite;
+  }
 }
