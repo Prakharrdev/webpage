@@ -122,6 +122,15 @@
     position: relative;
   }
 
+  html, body, #__next, body > div:first-child {
+    /* Ensure full height so GridScan or flex centering doesn't collapse */
+    min-height: 100%;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
   /* decorative background layer so the background covers whole viewport regardless of content */
   body::before {
     content: "";

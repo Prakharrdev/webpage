@@ -18,8 +18,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent relative">
-      {/* background grid scan - covers full viewport, behind content */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      {/* background grid scan - fixed so it always fills the viewport */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
         <GridScan
           enableWebcam={false}
           showPreview={false}
@@ -48,7 +48,7 @@ export default function Home() {
         />
       </header>
 
-      <main className="flex-1 overflow-y-auto p-8 max-w-6xl mx-auto relative z-10 text-white">
+  <main className="flex-1 overflow-y-auto p-8 max-w-6xl mx-auto relative z-10 text-white">
         <section className="py-16">
           <h2 className="text-5xl font-extrabold text-white drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]">Home</h2>
           <p className="mt-4 text-lg text-white/85">This is the home page content. Scroll to see more.</p>

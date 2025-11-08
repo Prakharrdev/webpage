@@ -13,7 +13,7 @@ export default function WelcomePage() {
     // Navigate after 3s. PageTransition in layout will handle the cross-fade.
     const nav = setTimeout(() => {
       router.push('/home');
-    }, 3000);
+    }, 3000); // 3s total display time
     return () => clearTimeout(nav);
   }, [router]);
 
@@ -41,8 +41,8 @@ export default function WelcomePage() {
           <span className="inline-block rounded-full bg-black/40 px-6 py-3 backdrop-blur-sm">
             <DecryptedText
               text="Welcome"
-              speed={50}
-              maxIterations={20}
+              speed={30}
+              maxIterations={34}
               sequential={false}
               revealDirection="center"
               characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*"
