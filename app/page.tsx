@@ -10,15 +10,11 @@ export default function WelcomePage() {
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    // Start fade-out slightly before route change so transition is smooth
-    const startFade = setTimeout(() => setFadeOut(true), 3500);
+    // Navigate after 4s. PageTransition in layout will handle the cross-fade.
     const nav = setTimeout(() => {
       router.push('/home');
     }, 4000);
-    return () => {
-      clearTimeout(startFade);
-      clearTimeout(nav);
-    };
+    return () => clearTimeout(nav);
   }, [router]);
 
   return (
@@ -31,7 +27,7 @@ export default function WelcomePage() {
           enablePost={true}
           linesColor="#7c3aed"
           scanColor="#ff66cc"
-          gridScale={0.6} /* zoomed out compared to /home */
+          gridScale={1.1} /* zoomed out compared to previous */
           lineJitter={0.02}
           lineThickness={1}
           scanOpacity={0.6}
@@ -40,11 +36,7 @@ export default function WelcomePage() {
         />
       </div>
 
-      <main
-        className={`w-full max-w-3xl text-center relative z-10 transition-opacity duration-500 ease-in-out ${
-          fadeOut ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
+      <main className="w-full max-w-3xl text-center relative z-10">
         <h1 className="text-5xl font-extrabold mb-6 text-white">
           <span className="inline-block rounded-full bg-black/40 px-6 py-3 backdrop-blur-sm">
             <DecryptedText
