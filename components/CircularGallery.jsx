@@ -27,18 +27,44 @@ function autoBind(instance) {
 function createTextTexture(gl, text, font = 'bold 30px monospace', color = 'black') {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
+  
+  // Enable better text rendering
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
+  
   context.font = font;
   const metrics = context.measureText(text);
   const textWidth = Math.ceil(metrics.width);
   const textHeight = Math.ceil(parseInt(font, 10) * 1.2);
-  canvas.width = textWidth + 20;
-  canvas.height = textHeight + 20;
+  
+  // Increase canvas size for better quality and shadow space
+  canvas.width = textWidth + 80;
+  canvas.height = textHeight + 60;
+  
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = 'high';
   context.font = font;
-  context.fillStyle = color;
   context.textBaseline = 'middle';
   context.textAlign = 'center';
   context.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Add glow effect with multiple shadows
+  context.shadowColor = color;
+  context.shadowBlur = 20;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
+  
+  // Draw multiple layers for stronger glow
+  for (let i = 0; i < 3; i++) {
+    context.fillStyle = color;
+    context.fillText(text, canvas.width / 2, canvas.height / 2);
+  }
+  
+  // Draw final sharp text on top
+  context.shadowBlur = 0;
+  context.fillStyle = color;
   context.fillText(text, canvas.width / 2, canvas.height / 2);
+  
   const texture = new Texture(gl, { generateMipmaps: false });
   texture.image = canvas;
   return { texture, width: canvas.width, height: canvas.height };
@@ -76,7 +102,9 @@ class Title {
         varying vec2 vUv;
         void main() {
           vec4 color = texture2D(tMap, vUv);
-          if (color.a < 0.1) discard;
+          if (color.a < 0.05) discard;
+          // Enhance brightness and contrast
+          color.rgb = color.rgb * 1.3;
           gl_FragColor = color;
         }
       `,
@@ -85,10 +113,10 @@ class Title {
     });
     this.mesh = new Mesh(this.gl, { geometry, program });
     const aspect = width / height;
-    const textHeight = this.plane.scale.y * 0.15;
+    const textHeight = this.plane.scale.y * 0.22; // Increased from 0.15 for larger text
     const textWidth = textHeight * aspect;
     this.mesh.scale.set(textWidth, textHeight, 1);
-    this.mesh.position.y = -this.plane.scale.y * 0.5 - textHeight * 0.5 - 0.05;
+    this.mesh.position.y = -this.plane.scale.y * 0.5 - textHeight * 0.6 - 0.1; // Better spacing
     this.mesh.setParent(this.plane);
   }
 }
@@ -127,7 +155,7 @@ class Media {
     this.font = font;
     this.createShader();
     this.createMesh();
-    this.createTitle();
+    // this.createTitle(); // Removed text labels under images
     this.onResize();
   }
   createShader() {
@@ -460,7 +488,7 @@ export default function CircularGallery({
   bend = 3,
   textColor = '#ffffff',
   borderRadius = 0.05,
-  font = 'bold 30px Figtree',
+  font = 'bold 36px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   scrollSpeed = 2,
   scrollEase = 0.05
 }) {

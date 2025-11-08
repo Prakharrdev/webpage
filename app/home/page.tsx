@@ -88,21 +88,20 @@ export default function Home() {
 
             {/* ACM Images Gallery */}
             <section className="mb-16">
-              <h2 className="text-3xl font-bold text-white mb-8 text-center">ACM Gallery</h2>
-              <div className="w-full h-[500px] relative bg-gradient-to-br from-purple-900/10 via-black/20 to-pink-900/10 backdrop-blur-sm rounded-3xl border border-purple-500/20 overflow-hidden">
+              <h2 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 mb-10 text-center drop-shadow-[0_0_30px_rgba(168,85,247,0.4)]">
+                ACM Gallery
+              </h2>
+              <div className="w-full h-[550px] relative bg-gradient-to-br from-purple-900/20 via-black/40 to-pink-900/20 backdrop-blur-md rounded-3xl border border-purple-500/30 overflow-hidden shadow-2xl shadow-purple-500/10">
                 <CircularGallery
                   items={galleryImages}
                   bend={3}
-                  textColor="#a855f7"
+                  textColor="#e9d5ff"
                   borderRadius={0.05}
-                  font="bold 28px sans-serif"
+                  font="bold 36px system-ui, -apple-system, sans-serif"
                   scrollSpeed={2.5}
                   scrollEase={0.08}
                 />
               </div>
-              <p className="text-white/50 text-center text-sm mt-6">
-                Drag or scroll to explore • Add images to /public/images/home/
-              </p>
             </section>
 
             {/* Benefits Section */}
