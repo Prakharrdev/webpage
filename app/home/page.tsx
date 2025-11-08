@@ -26,9 +26,9 @@ export default function Home() {
           enablePost={true}
           linesColor="#8b5cf6"
           scanColor="#ff66cc"
-          gridScale={1.6}
+          gridScale={0.18}
           lineJitter={0.02}
-          lineThickness={1.25}
+          lineThickness={0.9}
           scanOpacity={0.6}
           scanGlow={1.2}
           bloomIntensity={0.6}

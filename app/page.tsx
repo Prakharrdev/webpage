@@ -10,10 +10,10 @@ export default function WelcomePage() {
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    // Navigate after 4s. PageTransition in layout will handle the cross-fade.
+    // Navigate after 3s. PageTransition in layout will handle the cross-fade.
     const nav = setTimeout(() => {
       router.push('/home');
-    }, 4000);
+    }, 3000);
     return () => clearTimeout(nav);
   }, [router]);
 
@@ -27,9 +27,9 @@ export default function WelcomePage() {
           enablePost={true}
           linesColor="#7c3aed"
           scanColor="#ff66cc"
-          gridScale={1.1} /* zoomed out compared to previous */
+          gridScale={0.18} /* zoomed OUT: smaller value = denser, further grid */
           lineJitter={0.02}
-          lineThickness={1}
+          lineThickness={0.9}
           scanOpacity={0.6}
           scanGlow={0.9}
           bloomIntensity={0.5}
@@ -41,8 +41,8 @@ export default function WelcomePage() {
           <span className="inline-block rounded-full bg-black/40 px-6 py-3 backdrop-blur-sm">
             <DecryptedText
               text="Welcome"
-              speed={40}
-              maxIterations={12}
+              speed={50}
+              maxIterations={20}
               sequential={false}
               revealDirection="center"
               characters="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*"
