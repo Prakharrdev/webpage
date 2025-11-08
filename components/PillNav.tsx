@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { gsap } from 'gsap';
 
 export type PillNavItem = {
@@ -28,7 +28,7 @@ const PillNav: React.FC<PillNavProps> = ({
   items,
   activeHref,
   className = '',
-  ease = 'power3.easeOut',
+  ease = 'power2.out',
   baseColor = '#fff',
   pillColor = '#060010',
   hoveredPillTextColor = '#060010',
@@ -38,6 +38,8 @@ const PillNav: React.FC<PillNavProps> = ({
 }) => {
   const resolvedPillTextColor = pillTextColor ?? baseColor;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
+  
   const circleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const tlRefs = useRef<Array<gsap.core.Timeline | null>>([]);
   const activeTweenRefs = useRef<Array<gsap.core.Tween | null>>([]);
@@ -47,133 +49,242 @@ const PillNav: React.FC<PillNavProps> = ({
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const navItemsRef = useRef<HTMLDivElement | null>(null);
   const logoRef = useRef<HTMLAnchorElement | HTMLElement | null>(null);
+  const resizeTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
+  const layoutRequestRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => {
-    const layout = () => {
-      circleRefs.current.forEach(circle => {
+  // Memoize CSS variables
+  const cssVars = useMemo(() => ({
+    ['--base']: baseColor,
+    ['--pill-bg']: pillColor,
+    ['--hover-text']: hoveredPillTextColor,
+    ['--pill-text']: resolvedPillTextColor,
+    ['--nav-h']: '42px',
+    ['--logo']: '36px',
+    ['--pill-pad-x']: '18px',
+    ['--pill-gap']: '3px'
+  } as React.CSSProperties), [baseColor, pillColor, hoveredPillTextColor, resolvedPillTextColor]);
+
+  // Optimized layout function with RAF
+  const layout = useCallback(() => {
+    if (layoutRequestRef.current) {
+      cancelAnimationFrame(layoutRequestRef.current);
+    }
+
+    layoutRequestRef.current = requestAnimationFrame(() => {
+      circleRefs.current.forEach((circle, index) => {
         if (!circle?.parentElement) return;
 
         const pill = circle.parentElement as HTMLElement;
         const rect = pill.getBoundingClientRect();
         const { width: w, height: h } = rect;
+        
+        // Optimized circle calculations
         const R = ((w * w) / 4 + h * h) / (2 * h);
         const D = Math.ceil(2 * R) + 2;
         const delta = Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
         const originY = D - delta;
 
-        circle.style.width = `${D}px`;
-        circle.style.height = `${D}px`;
-        circle.style.bottom = `-${delta}px`;
+        // Batch DOM updates
+        circle.style.cssText = `
+          width: ${D}px;
+          height: ${D}px;
+          bottom: -${delta}px;
+          will-change: transform;
+        `;
 
         gsap.set(circle, {
           xPercent: -50,
           scale: 0,
-          transformOrigin: `50% ${originY}px`
+          transformOrigin: `50% ${originY}px`,
+          force3D: true
         });
 
         const label = pill.querySelector<HTMLElement>('.pill-label');
-        const white = pill.querySelector<HTMLElement>('.pill-label-hover');
-
-        if (label) gsap.set(label, { y: 0 });
-        if (white) gsap.set(white, { y: h + 12, opacity: 0 });
-
-        const index = circleRefs.current.indexOf(circle);
-        if (index === -1) return;
-
-        tlRefs.current[index]?.kill();
-        const tl = gsap.timeline({ paused: true });
-
-        tl.to(circle, { scale: 1.2, xPercent: -50, duration: 2, ease, overwrite: 'auto' }, 0);
+        const hoverLabel = pill.querySelector<HTMLElement>('.pill-label-hover');
 
         if (label) {
-          tl.to(label, { y: -(h + 8), duration: 2, ease, overwrite: 'auto' }, 0);
+          gsap.set(label, { y: 0, force3D: true });
+        }
+        
+        if (hoverLabel) {
+          gsap.set(hoverLabel, { y: h + 12, opacity: 0, force3D: true });
         }
 
-        if (white) {
-          gsap.set(white, { y: Math.ceil(h + 100), opacity: 0 });
-          tl.to(white, { y: 0, opacity: 1, duration: 2, ease, overwrite: 'auto' }, 0);
+        // Kill existing timeline
+        if (tlRefs.current[index]) {
+          tlRefs.current[index]?.kill();
+        }
+
+        // Create optimized timeline - smooth like wind
+        const tl = gsap.timeline({ 
+          paused: true,
+          defaults: { ease: 'power1.out', force3D: true }
+        });
+
+        tl.to(circle, { 
+          scale: 1.2, 
+          xPercent: -50, 
+          duration: 0.6,
+          overwrite: 'auto'
+        }, 0);
+
+        if (label) {
+          tl.to(label, { 
+            y: -(h + 8), 
+            duration: 0.6,
+            overwrite: 'auto'
+          }, 0);
+        }
+
+        if (hoverLabel) {
+          tl.fromTo(hoverLabel, 
+            { y: h + 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, overwrite: 'auto' },
+            0
+          );
         }
 
         tlRefs.current[index] = tl;
       });
-    };
 
+      setIsInitialized(true);
+    });
+  }, [ease]);
+
+  // Initialize
+  useEffect(() => {
+    // Initial layout
     layout();
 
-    const onResize = () => layout();
-    window.addEventListener('resize', onResize);
+    // Debounced resize with RAF
+    const handleResize = () => {
+      if (resizeTimeoutRef.current) {
+        clearTimeout(resizeTimeoutRef.current);
+      }
+      resizeTimeoutRef.current = setTimeout(() => {
+        layout();
+      }, 200);
+    };
 
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    // Font loading
     if (document.fonts) {
-      document.fonts.ready.then(layout).catch(() => {});
+      document.fonts.ready.then(() => {
+        requestAnimationFrame(layout);
+      }).catch(() => {});
     }
 
+    // Mobile menu setup
     const menu = mobileMenuRef.current;
     if (menu) {
-      gsap.set(menu, { visibility: 'hidden', opacity: 0, scaleY: 1, y: 0 });
+      gsap.set(menu, { 
+        visibility: 'hidden', 
+        opacity: 0, 
+        y: -10,
+        force3D: true
+      });
     }
 
+    // Initial load animation - smooth like wind
     if (initialLoadAnimation) {
       const logo = logoRef.current;
       const navItems = navItemsRef.current;
 
       if (logo) {
-        gsap.set(logo, { scale: 0 });
-        gsap.to(logo, {
-          scale: 1,
-          duration: 0.6,
-          ease
-        });
+        gsap.fromTo(logo, 
+          { scale: 0.8, opacity: 0 },
+          { 
+            scale: 1, 
+            opacity: 1, 
+            duration: 1.2, 
+            ease: 'power1.out',
+            force3D: true 
+          }
+        );
       }
 
       if (navItems) {
-        gsap.set(navItems, { width: 0, overflow: 'hidden' });
-        gsap.to(navItems, {
-          width: 'auto',
-          duration: 0.6,
-          ease
-        });
+        gsap.fromTo(navItems,
+          { opacity: 0, x: -30, scale: 0.95 },
+          { 
+            opacity: 1, 
+            x: 0, 
+            scale: 1,
+            duration: 1.4, 
+            delay: 0.2, 
+            ease: 'power1.out',
+            force3D: true 
+          }
+        );
       }
     }
 
-    return () => window.removeEventListener('resize', onResize);
-  }, [items, ease, initialLoadAnimation]);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeTimeoutRef.current) clearTimeout(resizeTimeoutRef.current);
+      if (layoutRequestRef.current) cancelAnimationFrame(layoutRequestRef.current);
+      
+      // Cleanup all animations
+      tlRefs.current.forEach(tl => tl?.kill());
+      activeTweenRefs.current.forEach(tw => tw?.kill());
+      logoTweenRef.current?.kill();
+    };
+  }, [ease, initialLoadAnimation, layout]);
 
-  const handleEnter = (i: number) => {
+  // Optimized hover handlers - smooth like wind
+  const handleEnter = useCallback((i: number) => {
+    if (!isInitialized) return;
+    
     const tl = tlRefs.current[i];
     if (!tl) return;
-    activeTweenRefs.current[i]?.kill();
+    
+    if (activeTweenRefs.current[i]) {
+      activeTweenRefs.current[i]?.kill();
+    }
+    
     activeTweenRefs.current[i] = tl.tweenTo(tl.duration(), {
-      duration: 0.3,
-      ease,
+      duration: 0.5,
+      ease: 'power1.out',
       overwrite: 'auto'
     });
-  };
+  }, [isInitialized]);
 
-  const handleLeave = (i: number) => {
+  const handleLeave = useCallback((i: number) => {
+    if (!isInitialized) return;
+    
     const tl = tlRefs.current[i];
     if (!tl) return;
-    activeTweenRefs.current[i]?.kill();
+    
+    if (activeTweenRefs.current[i]) {
+      activeTweenRefs.current[i]?.kill();
+    }
+    
     activeTweenRefs.current[i] = tl.tweenTo(0, {
-      duration: 0.2,
-      ease,
+      duration: 0.4,
+      ease: 'power1.out',
       overwrite: 'auto'
     });
-  };
+  }, [isInitialized]);
 
-  const handleLogoEnter = () => {
+  const handleLogoEnter = useCallback(() => {
     const img = logoImgRef.current;
     if (!img) return;
-    logoTweenRef.current?.kill();
-    gsap.set(img, { rotate: 0 });
+    
+    if (logoTweenRef.current) {
+      logoTweenRef.current.kill();
+    }
+    
     logoTweenRef.current = gsap.to(img, {
-      rotate: 360,
-      duration: 0.2,
-      ease,
-      overwrite: 'auto'
+      rotation: 360,
+      duration: 0.8,
+      ease: 'power1.out',
+      force3D: true,
+      overwrite: true
     });
-  };
+  }, []);
 
-  const toggleMobileMenu = () => {
+  const toggleMobileMenu = useCallback(() => {
     const newState = !isMobileMenuOpen;
     setIsMobileMenuOpen(newState);
 
@@ -183,37 +294,34 @@ const PillNav: React.FC<PillNavProps> = ({
     if (hamburger) {
       const lines = hamburger.querySelectorAll('.hamburger-line');
       if (newState) {
-        gsap.to(lines[0], { rotation: 45, y: 3, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: -45, y: -3, duration: 0.3, ease });
+        gsap.to(lines[0], { rotation: 45, y: 3, duration: 0.25, ease: 'power2.out' });
+        gsap.to(lines[1], { rotation: -45, y: -3, duration: 0.25, ease: 'power2.out' });
       } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
+        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.25, ease: 'power2.out' });
+        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.25, ease: 'power2.out' });
       }
     }
 
     if (menu) {
       if (newState) {
         gsap.set(menu, { visibility: 'visible' });
-        gsap.fromTo(
-          menu,
-          { opacity: 0, y: 10, scaleY: 1 },
+        gsap.fromTo(menu,
+          { opacity: 0, y: -10 },
           {
             opacity: 1,
             y: 0,
-            scaleY: 1,
             duration: 0.3,
-            ease,
-            transformOrigin: 'top center'
+            ease: 'power2.out',
+            force3D: true
           }
         );
       } else {
         gsap.to(menu, {
           opacity: 0,
-          y: 10,
-          scaleY: 1,
+          y: -10,
           duration: 0.2,
-          ease,
-          transformOrigin: 'top center',
+          ease: 'power2.in',
+          force3D: true,
           onComplete: () => {
             gsap.set(menu, { visibility: 'hidden' });
           }
@@ -222,31 +330,10 @@ const PillNav: React.FC<PillNavProps> = ({
     }
 
     onMobileMenuClick?.();
-  };
-
-  const isExternalLink = (href: string) =>
-    href.startsWith('http://') ||
-    href.startsWith('https://') ||
-    href.startsWith('//') ||
-    href.startsWith('mailto:') ||
-    href.startsWith('tel:') ||
-    href.startsWith('#');
-
-  const isRouterLink = (href?: string) => href && !isExternalLink(href);
-
-  const cssVars = {
-    ['--base']: baseColor,
-    ['--pill-bg']: pillColor,
-    ['--hover-text']: hoveredPillTextColor,
-    ['--pill-text']: resolvedPillTextColor,
-    ['--nav-h']: '42px',
-    ['--logo']: '36px',
-    ['--pill-pad-x']: '18px',
-    ['--pill-gap']: '3px'
-  } as React.CSSProperties;
+  }, [isMobileMenuOpen, onMobileMenuClick]);
 
   return (
-    <div className="absolute top-[1em] z-[1000] w-full left-0 md:w-auto md:left-auto">
+    <div className="absolute top-[1em] z-[1000] w-full left-0 md:w-auto md:left-auto" style={{ contain: 'layout style' }}>
       <nav
         className={`w-full md:w-max flex items-center justify-between md:justify-start box-border px-4 md:px-0 ${className}`}
         aria-label="Primary"
@@ -260,14 +347,21 @@ const PillNav: React.FC<PillNavProps> = ({
           ref={el => {
             logoRef.current = el as any;
           }}
-          className="rounded-full p-2 inline-flex items-center justify-center overflow-hidden"
+          className="rounded-full p-2 inline-flex items-center justify-center overflow-hidden transform-gpu"
           style={{
             width: 'var(--nav-h)',
             height: 'var(--nav-h)',
-            background: 'var(--base, #000)'
+            background: 'var(--base, #000)',
+            willChange: 'transform'
           }}
         >
-          <img src={logo} alt={logoAlt} ref={logoImgRef} className="w-full h-full object-cover block" />
+          <img 
+            src={logo} 
+            alt={logoAlt} 
+            ref={logoImgRef} 
+            className="w-full h-full object-cover block"
+            style={{ willChange: 'transform' }}
+          />
         </a>
         
 
@@ -276,7 +370,8 @@ const PillNav: React.FC<PillNavProps> = ({
           className="relative items-center rounded-full hidden md:flex ml-6"
           style={{
             height: 'var(--nav-h)',
-            background: 'var(--base, #000)'
+            background: 'var(--base, #000)',
+            willChange: 'opacity, transform'
           }}
         >
           <ul
@@ -291,65 +386,57 @@ const PillNav: React.FC<PillNavProps> = ({
                 background: 'var(--pill-bg, #fff)',
                 color: 'var(--pill-text, var(--base, #000))',
                 paddingLeft: 'var(--pill-pad-x)',
-                paddingRight: 'var(--pill-pad-x)'
+                paddingRight: 'var(--pill-pad-x)',
+                willChange: 'transform, opacity'
               };
-
-              const PillContent = (
-                <>
-                  <span
-                    className="hover-circle absolute left-1/2 bottom-0 rounded-full z-[1] block pointer-events-none"
-                    style={{
-                      background: 'var(--base, #000)',
-                      willChange: 'transform'
-                    }}
-                    aria-hidden="true"
-                    ref={el => {
-                      circleRefs.current[i] = el;
-                    }}
-                  />
-                  <span className="label-stack relative inline-block leading-[1] z-[2]">
-                    <span
-                      className="pill-label relative z-[2] inline-block leading-[1]"
-                      style={{ willChange: 'transform' }}
-                    >
-                      {item.label}
-                    </span>
-                    <span
-                      className="pill-label-hover absolute left-0 top-0 z-[3] inline-block"
-                      style={{
-                        color: 'var(--hover-text, #fff)',
-                        willChange: 'transform, opacity'
-                      }}
-                      aria-hidden="true"
-                    >
-                      {item.label}
-                    </span>
-                  </span>
-                  {isActive && (
-                    <span
-                      className="absolute left-1/2 -bottom-[6px] -translate-x-1/2 w-3 h-3 rounded-full z-[4]"
-                      style={{ background: 'var(--base, #000)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                </>
-              );
-
-              const basePillClasses =
-                'relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[16px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0';
 
               return (
                 <li key={item.href} role="none" className="flex h-full">
                   <a
                     role="menuitem"
                     href={item.href}
-                    className={basePillClasses}
+                    className="relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[16px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0 transform-gpu"
                     style={pillStyle}
                     aria-label={item.ariaLabel || item.label}
                     onMouseEnter={() => handleEnter(i)}
                     onMouseLeave={() => handleLeave(i)}
                   >
-                    {PillContent}
+                    <span
+                      className="hover-circle absolute left-1/2 bottom-0 rounded-full z-[1] block pointer-events-none transform-gpu"
+                      style={{
+                        background: 'var(--base, #000)',
+                        willChange: 'transform'
+                      }}
+                      aria-hidden="true"
+                      ref={el => {
+                        circleRefs.current[i] = el;
+                      }}
+                    />
+                    <span className="label-stack relative inline-block leading-[1] z-[2]">
+                      <span
+                        className="pill-label relative z-[2] inline-block leading-[1] transform-gpu"
+                        style={{ willChange: 'transform' }}
+                      >
+                        {item.label}
+                      </span>
+                      <span
+                        className="pill-label-hover absolute left-0 top-0 z-[3] inline-block transform-gpu"
+                        style={{
+                          color: 'var(--hover-text, #fff)',
+                          willChange: 'transform, opacity'
+                        }}
+                        aria-hidden="true"
+                      >
+                        {item.label}
+                      </span>
+                    </span>
+                    {isActive && (
+                      <span
+                        className="absolute left-1/2 -bottom-[6px] -translate-x-1/2 w-3 h-3 rounded-full z-[4]"
+                        style={{ background: 'var(--base, #000)' }}
+                        aria-hidden="true"
+                      />
+                    )}
                   </a>
                 </li>
               );
@@ -362,65 +449,65 @@ const PillNav: React.FC<PillNavProps> = ({
           onClick={toggleMobileMenu}
           aria-label="Toggle menu"
           aria-expanded={isMobileMenuOpen}
-          className="md:hidden rounded-full border-0 flex flex-col items-center justify-center gap-1 cursor-pointer p-0 relative"
+          className="md:hidden rounded-full border-0 flex flex-col items-center justify-center gap-1 cursor-pointer p-0 relative transform-gpu"
           style={{
             width: 'var(--nav-h)',
             height: 'var(--nav-h)',
-            background: 'var(--base, #000)'
+            background: 'var(--base, #000)',
+            willChange: 'transform'
           }}
         >
           <span
-            className="hamburger-line w-4 h-0.5 rounded origin-center transition-all duration-[10ms] ease-[cubic-bezier(0.25,0.1,0.25,1)]"
-            style={{ background: 'var(--pill-bg, #fff)' }}
+            className="hamburger-line w-4 h-0.5 rounded origin-center transform-gpu"
+            style={{ 
+              background: 'var(--pill-bg, #fff)',
+              willChange: 'transform'
+            }}
           />
           <span
-            className="hamburger-line w-4 h-0.5 rounded origin-center transition-all duration-[10ms] ease-[cubic-bezier(0.25,0.1,0.25,1)]"
-            style={{ background: 'var(--pill-bg, #fff)' }}
+            className="hamburger-line w-4 h-0.5 rounded origin-center transform-gpu"
+            style={{ 
+              background: 'var(--pill-bg, #fff)',
+              willChange: 'transform'
+            }}
           />
         </button>
       </nav>
 
       <div
         ref={mobileMenuRef}
-        className="md:hidden absolute top-[3em] left-4 right-4 rounded-[27px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-[998] origin-top"
+        className="md:hidden absolute top-[3em] left-4 right-4 rounded-[27px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] z-[998] origin-top transform-gpu"
         style={{
           ...cssVars,
-          background: 'var(--base, #f0f0f0)'
+          background: 'var(--base, #f0f0f0)',
+          willChange: 'transform, opacity'
         }}
       >
         <ul className="list-none m-0 p-[3px] flex flex-col gap-[3px]">
-          {items.map(item => {
-            const defaultStyle: React.CSSProperties = {
-              background: 'var(--pill-bg, #fff)',
-              color: 'var(--pill-text, #fff)'
-            };
-            const hoverIn = (e: React.MouseEvent<HTMLAnchorElement>) => {
-              e.currentTarget.style.background = 'var(--base)';
-              e.currentTarget.style.color = 'var(--hover-text, #fff)';
-            };
-            const hoverOut = (e: React.MouseEvent<HTMLAnchorElement>) => {
-              e.currentTarget.style.background = 'var(--pill-bg, #fff)';
-              e.currentTarget.style.color = 'var(--pill-text, #fff)';
-            };
-
-            const linkClasses =
-              'block py-3 px-4 text-[16px] font-medium rounded-[50px] transition-all duration-200 ease-[cubic-bezier(0.25,0.1,0.25,1)]';
-
-            return (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className={linkClasses}
-                  style={defaultStyle}
-                  onMouseEnter={hoverIn}
-                  onMouseLeave={hoverOut}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  {item.label}
-                </a>
-              </li>
-            );
-          })}
+          {items.map(item => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                className="block py-3 px-4 text-[16px] font-medium rounded-[50px] transition-all duration-150 ease-out transform-gpu"
+                style={{
+                  background: 'var(--pill-bg, #fff)',
+                  color: 'var(--pill-text, #fff)',
+                  willChange: 'transform, background-color'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'var(--base)';
+                  e.currentTarget.style.color = 'var(--hover-text, #fff)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'var(--pill-bg, #fff)';
+                  e.currentTarget.style.color = 'var(--pill-text, #fff)';
+                }}
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </div>

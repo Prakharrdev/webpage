@@ -6,20 +6,20 @@
 
 export const homeGalleryImages = [
   {
-    image: '/images/home/Home-img-1.jpg',
+    image: '/images/home/Home-img-1.png',
     text: 'Gigabyte Aorus - Gaming Partner'
   },
   {
-    image: '/images/home/Home-img-2.jpg',
+    image: '/images/home/Home-img-2.png',
     text: 'Skullcandy - Associate Partner'
   },
   {
-    image: '/images/home/Home-img-3.jpg',
+    image: '/images/home/Home-img-3.png',
     text: 'AMD Build Masters - Gaming Partner'
   },
   // Add more images here following the pattern:
   // {
-  //   image: '/images/home/Home-img-4.jpg',
+  //   image: '/images/home/Home-img-4.png',
   //   text: 'Your Partner Name'
   // },
 ];

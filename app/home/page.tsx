@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useMemo } from "react";
 import { GridScan } from "../../components/GridScan";
 import PillNav from "../../components/PillNav";
 import { homeGalleryImages, fallbackImages } from "../../components/galleryConfig";
@@ -13,32 +14,33 @@ const CircularGallery = dynamic(() => import("../../components/CircularGallery")
 export default function Home() {
   // Use fallback images if homeGalleryImages is empty or default
   const galleryImages = homeGalleryImages && homeGalleryImages.length > 0 ? homeGalleryImages : fallbackImages;
-  const navItems = [
+  
+  const navItems = useMemo(() => [
     { label: 'Home', href: '/home' },
     { label: 'About', href: '/about' },
     { label: 'Events', href: '/events' },
     { label: 'Awards', href: '/awards' },
     { label: 'Team', href: '/team' },
     { label: 'Login', href: '/login' }
-  ];
+  ], []);
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
       {/* GridScan Background */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-40">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
-          linesColor="#8b5cf6"
-          scanColor="#ff66cc"
+          linesColor="#a78bfa"
+          scanColor="#f0abfc"
           gridScale={0.2}
-          lineJitter={0.02}
+          lineJitter={0.015}
           lineThickness={1}
-          scanOpacity={0.6}
-          scanGlow={1.2}
-          bloomIntensity={0.6}
-          noiseIntensity={0.02}
+          scanOpacity={0.4}
+          scanGlow={0.8}
+          bloomIntensity={0.4}
+          noiseIntensity={0.012}
         />
       </div>
 
@@ -53,11 +55,12 @@ export default function Home() {
           pillTextColor="#ffffff"
           hoveredPillTextColor="#000000"
           className="pr-8"
+          initialLoadAnimation={true}
         />
       </div>
 
       {/* Content */}
-      <div className="absolute inset-0 z-10 overflow-y-auto pt-24">
+      <div className="absolute inset-0 z-10 overflow-y-auto pt-24 scrollbar-thin scrollbar-thumb-purple-500/50 scrollbar-track-transparent">
         <div className="min-h-screen p-8 pb-20">
           {/* Hero Section */}
           <header className="mb-16 mt-12 max-w-6xl mx-auto">

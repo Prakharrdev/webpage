@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "../../lib/supabase/client";
 import FaultyTerminal from "../../components/FaultyTerminal";
 
 export default function SignupPage() {
@@ -16,6 +18,11 @@ export default function SignupPage() {
   const [captcha, setCaptcha] = useState({ num1: 0, num2: 0, answer: 0 });
   const [captchaInput, setCaptchaInput] = useState("");
   const [captchaVerified, setCaptchaVerified] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const router = useRouter();
+  const supabase = createClient();
 
   const [focused, setFocused] = useState({
     name: false,
@@ -74,71 +81,100 @@ export default function SignupPage() {
     if (parseInt(captchaInput) === captcha.answer) {
       setCaptchaVerified(true);
     } else {
-      alert("Incorrect captcha answer. Please try again.");
+      setError("Incorrect captcha answer. Please try again.");
       generateCaptcha();
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
     // Validate all fields
     if (formData.name.length === 0 || formData.name.length > 32) {
-      alert("Name must be between 1 and 32 characters");
+      setError("Name must be between 1 and 32 characters");
       return;
     }
 
     if (formData.mobile.length !== 10) {
-      alert("Mobile number must be exactly 10 digits");
+      setError("Mobile number must be exactly 10 digits");
       return;
     }
 
     if (!Object.values(passwordValidation).every(Boolean)) {
-      alert("Password does not meet all requirements");
+      setError("Password does not meet all requirements");
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match");
+      setError("Passwords do not match");
       return;
     }
 
     if (!captchaVerified) {
-      alert("Please verify the captcha");
+      setError("Please verify the captcha");
       return;
     }
 
-    // Success - redirect to login
-    alert("Registration successful! Redirecting to login...");
-    window.location.href = "/login";
+    setLoading(true);
+
+    try {
+      // Sign up with Supabase
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          data: {
+            name: formData.name,
+            registration_number: formData.registrationNumber,
+            mobile: formData.mobile,
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      // Success - redirect to login
+      alert("Registration successful! Please check your email to confirm your account.");
+      router.push("/login");
+    } catch (error: any) {
+      setError(error.message || "Signup failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const allPasswordValid = Object.values(passwordValidation).every(Boolean);
   const passwordsMatch = formData.password && formData.password === formData.confirmPassword;
 
+  // Memoize background to prevent re-renders
+  const backgroundComponent = useMemo(() => (
+    <div className="absolute inset-0 z-0">
+      <FaultyTerminal
+        scale={1}
+        gridMul={[2, 1]}
+        digitSize={1.5}
+        timeScale={0.3}
+        scanlineIntensity={0.3}
+        glitchAmount={1}
+        flickerAmount={1}
+        noiseAmp={1}
+        chromaticAberration={2}
+        dither={1}
+        curvature={0.2}
+        tint="#00ff88"
+        mouseReact={true}
+        mouseStrength={0.2}
+        pageLoadAnimation={true}
+        brightness={1}
+      />
+    </div>
+  ), []);
+
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
       {/* FaultyTerminal Background */}
-      <div className="absolute inset-0 z-0">
-        <FaultyTerminal
-          scale={1}
-          gridMul={[2, 1]}
-          digitSize={1.5}
-          timeScale={0.3}
-          scanlineIntensity={0.3}
-          glitchAmount={1}
-          flickerAmount={1}
-          noiseAmp={1}
-          chromaticAberration={2}
-          dither={1}
-          curvature={0.2}
-          tint="#00ff88"
-          mouseReact={true}
-          mouseStrength={0.2}
-          pageLoadAnimation={true}
-          brightness={1}
-        />
-      </div>
+      {backgroundComponent}
 
       {/* Signup Form Container */}
       <div className="absolute inset-0 z-10 flex items-center justify-center p-4 overflow-y-auto">
@@ -385,13 +421,20 @@ export default function SignupPage() {
                   )}
                 </div>
 
+                {/* Error Message */}
+                {error && (
+                  <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                    <p className="text-red-400 text-xs text-center">{error}</p>
+                  </div>
+                )}
+
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={!captchaVerified || !allPasswordValid || !passwordsMatch}
+                  disabled={!captchaVerified || !allPasswordValid || !passwordsMatch || loading}
                   className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 text-white text-xs font-semibold rounded-lg transition-all duration-300 transform hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                  Sign Up
+                  {loading ? "Creating account..." : "Sign Up"}
                 </button>
               </form>
 
