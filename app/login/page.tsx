@@ -26,7 +26,8 @@ export default function LoginPage() {
 
       if (error) throw error;
 
-      router.push("/dashboard");
+      router.refresh();
+      window.location.href = "/dashboard";
     } catch (error: any) {
       setError(error.message || "Login failed");
     } finally {
@@ -50,9 +51,9 @@ export default function LoginPage() {
         dither={1}
         curvature={0.2}
         tint="#00ff88"
-        mouseReact={true}
+        mouseReact={false}
         mouseStrength={0.2}
-        pageLoadAnimation={true}
+        pageLoadAnimation={false}
         brightness={1}
       />
     </div>
