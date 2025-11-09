@@ -147,11 +147,11 @@ export const ChromaGrid = ({
           key={i}
           className="chroma-card"
           onMouseMove={handleCardMove}
-          onClick={() => handleCardClick(c.url)}
+          onClick={() => handleCardClick(c.instagramUrl || c.url)}
           style={{
             '--card-border': c.borderColor || 'transparent',
             '--card-gradient': c.gradient,
-            cursor: c.url ? 'pointer' : 'default'
+            cursor: (c.instagramUrl || c.url) ? 'pointer' : 'default'
           }}
         >
           <div className="chroma-img-wrapper">
@@ -159,7 +159,20 @@ export const ChromaGrid = ({
           </div>
           <footer className="chroma-info">
             <h3 className="name">{c.title}</h3>
-            {c.handle && <span className="handle">{c.handle}</span>}
+            {c.handle && (
+              c.instagramUrl ? (
+                <a 
+                  href={c.instagramUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="handle handle-link"
+                >
+                  {c.handle}
+                </a>
+              ) : (
+                <span className="handle">{c.handle}</span>
+              )
+            )}
             <p className="role">{c.subtitle}</p>
             {c.location && <span className="location">{c.location}</span>}
           </footer>

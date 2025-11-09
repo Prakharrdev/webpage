@@ -46,6 +46,10 @@
   flex-direction: column;
   width: 280px;
   height: 480px;
+  min-width: 280px;
+  min-height: 480px;
+  max-width: 280px;
+  max-height: 480px;
   border-radius: 24px;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.1);
@@ -90,6 +94,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .chroma-card:hover .chroma-img-wrapper {
@@ -99,7 +105,10 @@
 .chroma-img-wrapper img {
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: cover;
+  object-position: center;
   border-radius: 16px;
   display: block;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -172,8 +181,45 @@
   position: relative;
 }
 
+.chroma-info .handle-link {
+  color: rgba(168, 85, 247, 1);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-block;
+  font-weight: 500;
+  position: relative;
+  z-index: 30;
+}
+
+.chroma-info .handle-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(168, 85, 247, 0.5);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.chroma-info .handle-link:hover {
+  color: rgba(236, 72, 153, 1);
+  transform: scale(1.1);
+}
+
+.chroma-info .handle-link:hover::after {
+  transform: scaleX(1);
+  background: rgba(236, 72, 153, 1);
+}
+
 .chroma-card:hover .chroma-info .handle {
   color: rgba(255, 255, 255, 0.8);
+}
+
+.chroma-card:hover .chroma-info .handle-link {
+  color: rgba(192, 132, 252, 1);
 }
 
 .chroma-overlay {

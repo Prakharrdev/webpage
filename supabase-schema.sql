@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS events (
   description TEXT,
   image_url TEXT,
   color TEXT DEFAULT '#8b5cf6',
+  instagram_handle TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );

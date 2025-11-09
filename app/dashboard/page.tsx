@@ -21,12 +21,14 @@ export default function DashboardPage() {
   const [showEventForm, setShowEventForm] = useState(false);
   const [editingEvent, setEditingEvent] = useState<any>(null);
   const [eventForm, setEventForm] = useState({
-    title: "",
+    name: "",
     description: "",
-    date: "",
-    location: "",
-    image_url: ""
+    image_url: "",
+    color: "#8b5cf6",
+    instagram_handle: ""
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -56,42 +58,117 @@ export default function DashboardPage() {
   }, [user, activeTab]);
 
   const fetchEvents = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .order('date', { ascending: false });
-    
-    if (!error && data) {
-      setEvents(data);
+    try {
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Error fetching events:', error);
+        return;
+      }
+      
+      if (data) {
+        console.log('Events fetched:', data);
+        setEvents(data);
+      }
+    } catch (err) {
+      console.error('Unexpected error fetching events:', err);
+    }
+  }, [supabase]);
+
+  const uploadImage = useCallback(async (file: File): Promise<string | null> => {
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `events/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, file);
+
+      if (uploadError) {
+        console.error('Error uploading image:', uploadError);
+        alert(`Error uploading image: ${uploadError.message}`);
+        return null;
+      }
+
+      const { data } = supabase.storage
+        .from('images')
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    } catch (err) {
+      console.error('Unexpected error uploading image:', err);
+      return null;
     }
   }, [supabase]);
 
   const handleEventSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (editingEvent) {
-      // Update existing event
-      const { error } = await supabase
-        .from('events')
-        .update(eventForm)
-        .eq('id', editingEvent.id);
-      
-      if (!error) {
+    try {
+      setUploading(true);
+      let imageUrl = eventForm.image_url;
+
+      // Upload image if a new file is selected
+      if (imageFile) {
+        const uploadedUrl = await uploadImage(imageFile);
+        if (uploadedUrl) {
+          imageUrl = uploadedUrl;
+        } else {
+          setUploading(false);
+          return; // Stop if image upload failed
+        }
+      }
+
+      const formData = {
+        ...eventForm,
+        image_url: imageUrl
+      };
+
+      if (editingEvent) {
+        // Update existing event
+        const { error } = await supabase
+          .from('events')
+          .update(formData)
+          .eq('id', editingEvent.id);
+        
+        if (error) {
+          console.error('Error updating event:', error);
+          alert(`Error updating event: ${error.message}`);
+          setUploading(false);
+          return;
+        }
+        
+        await fetchEvents();
+        resetEventForm();
+      } else {
+        // Create new event
+        const { data, error } = await supabase
+          .from('events')
+          .insert([formData])
+          .select();
+        
+        if (error) {
+          console.error('Error creating event:', error);
+          alert(`Error creating event: ${error.message}`);
+          setUploading(false);
+          return;
+        }
+        
+        console.log('Event created successfully:', data);
         await fetchEvents();
         resetEventForm();
       }
-    } else {
-      // Create new event
-      const { error } = await supabase
-        .from('events')
-        .insert([eventForm]);
-      
-      if (!error) {
-        await fetchEvents();
-        resetEventForm();
-      }
+      setUploading(false);
+    } catch (err) {
+      console.error('Unexpected error:', err);
+      alert(`Unexpected error: ${err}`);
+      setUploading(false);
     }
-  }, [editingEvent, eventForm, supabase, fetchEvents]);
+  }, [editingEvent, eventForm, imageFile, supabase, fetchEvents, uploadImage]);
 
   const handleDeleteEvent = useCallback(async (id: number) => {
     if (confirm('Are you sure you want to delete this event?')) {
@@ -109,23 +186,24 @@ export default function DashboardPage() {
   const handleEditEvent = useCallback((event: any) => {
     setEditingEvent(event);
     setEventForm({
-      title: event.title,
+      name: event.name,
       description: event.description,
-      date: event.date,
-      location: event.location,
-      image_url: event.image_url || ""
+      image_url: event.image_url || "",
+      color: event.color || "#8b5cf6",
+      instagram_handle: event.instagram_handle || ""
     });
     setShowEventForm(true);
   }, []);
 
   const resetEventForm = useCallback(() => {
     setEventForm({
-      title: "",
+      name: "",
       description: "",
-      date: "",
-      location: "",
-      image_url: ""
+      image_url: "",
+      color: "#8b5cf6",
+      instagram_handle: ""
     });
+    setImageFile(null);
     setEditingEvent(null);
     setShowEventForm(false);
   }, []);
@@ -262,11 +340,11 @@ export default function DashboardPage() {
                     </h3>
                     <form onSubmit={handleEventSubmit} className="space-y-4">
                       <div>
-                        <label className="block text-white/70 text-sm mb-2">Event Title</label>
+                        <label className="block text-white/70 text-sm mb-2">Event Name</label>
                         <input
                           type="text"
-                          value={eventForm.title}
-                          onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
+                          value={eventForm.name}
+                          onChange={(e) => setEventForm({ ...eventForm, name: e.target.value })}
                           className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150"
                           required
                         />
@@ -277,47 +355,73 @@ export default function DashboardPage() {
                           value={eventForm.description}
                           onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
                           className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 h-24 resize-none transition-colors duration-150"
-                          required
                         />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Instagram Handle (without @)</label>
+                        <input
+                          type="text"
+                          value={eventForm.instagram_handle}
+                          onChange={(e) => setEventForm({ ...eventForm, instagram_handle: e.target.value.replace('@', '') })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150"
+                          placeholder="eventname2025"
+                        />
+                        {eventForm.instagram_handle && (
+                          <p className="text-xs text-purple-300 mt-2">
+                            Link: instagram.com/{eventForm.instagram_handle}
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Event Image</label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              setImageFile(file);
+                            }
+                          }}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 file:cursor-pointer"
+                        />
+                        {imageFile && (
+                          <p className="text-xs text-purple-300 mt-2">
+                            Selected: {imageFile.name}
+                          </p>
+                        )}
+                        {eventForm.image_url && !imageFile && (
+                          <p className="text-xs text-white/50 mt-2">
+                            Current image: {eventForm.image_url.substring(0, 50)}...
+                          </p>
+                        )}
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-white/70 text-sm mb-2">Date</label>
+                          <label className="block text-white/70 text-sm mb-2">Color (hex)</label>
                           <input
-                            type="date"
-                            value={eventForm.date}
-                            onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
+                            type="text"
+                            value={eventForm.color}
+                            onChange={(e) => setEventForm({ ...eventForm, color: e.target.value })}
                             className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150"
-                            required
+                            placeholder="#8b5cf6"
                           />
                         </div>
                         <div>
-                          <label className="block text-white/70 text-sm mb-2">Location</label>
-                          <input
-                            type="text"
-                            value={eventForm.location}
-                            onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
-                            className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150"
-                            required
-                          />
+                          <label className="block text-white/70 text-sm mb-2">Color Preview</label>
+                          <div 
+                            className="w-full h-[42px] rounded-lg border border-purple-500/30"
+                            style={{ backgroundColor: eventForm.color }}
+                          ></div>
                         </div>
-                      </div>
-                      <div>
-                        <label className="block text-white/70 text-sm mb-2">Image URL (optional)</label>
-                        <input
-                          type="url"
-                          value={eventForm.image_url}
-                          onChange={(e) => setEventForm({ ...eventForm, image_url: e.target.value })}
-                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500 transition-colors duration-150"
-                          placeholder="https://..."
-                        />
                       </div>
                       <div className="flex gap-3">
                         <button
                           type="submit"
-                          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-150 ease-out will-change-transform"
+                          disabled={uploading}
+                          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-150 ease-out will-change-transform disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {editingEvent ? 'Update Event' : 'Create Event'}
+                          {uploading ? 'Uploading...' : editingEvent ? 'Update Event' : 'Create Event'}
                         </button>
                         {editingEvent && (
                           <button
@@ -346,11 +450,23 @@ export default function DashboardPage() {
                       <div key={event.id} className="bg-white/5 border border-purple-500/20 rounded-lg p-4 hover:bg-white/10 transition-all duration-150 ease-out will-change-transform">
                         <div className="flex justify-between items-start">
                           <div className="flex-1">
-                            <h3 className="text-lg font-semibold text-white mb-1">{event.title}</h3>
-                            <p className="text-white/60 text-sm mb-2">{event.description}</p>
-                            <div className="flex gap-4 text-xs text-white/50">
-                              <span>📅 {new Date(event.date).toLocaleDateString()}</span>
-                              <span>📍 {event.location}</span>
+                            <div className="flex items-center gap-2 mb-2">
+                              <div 
+                                className="w-4 h-4 rounded-full" 
+                                style={{ backgroundColor: event.color || '#8b5cf6' }}
+                              ></div>
+                              <h3 className="text-lg font-semibold text-white">{event.name}</h3>
+                            </div>
+                            {event.description && (
+                              <p className="text-white/60 text-sm mb-2">{event.description}</p>
+                            )}
+                            {event.image_url && (
+                              <div className="text-xs text-white/50 mb-2">
+                                �️ Has image
+                              </div>
+                            )}
+                            <div className="text-xs text-white/40">
+                              Created: {new Date(event.created_at).toLocaleDateString()}
                             </div>
                           </div>
                           <div className="flex gap-2">

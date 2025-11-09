@@ -1,48 +1,53 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { createClient } from "../../lib/supabase/client";
 import { GridScan } from "../../components/GridScan";
 import ChromaGrid from "../../components/ChromaGrid";
 import Footer from "../../components/Footer";
 
 export default function EventsPage() {
-  const events = [
-    {
-      image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=400&fit=crop",
-      title: "Elicit",
-      subtitle: "Annual Tech Fest",
-      handle: "@elicit2025",
-      borderColor: "#8b5cf6",
-      gradient: "linear-gradient(145deg, #8b5cf6, #000)",
-      url: null
-    },
-    {
-      image: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=400&fit=crop",
-      title: "Autobots",
-      subtitle: "Robotics Competition",
-      handle: "@autobots2025",
-      borderColor: "#10B981",
-      gradient: "linear-gradient(210deg, #10B981, #000)",
-      url: null
-    },
-    {
-      image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop",
-      title: "Throttle",
-      subtitle: "Racing Challenge",
-      handle: "@throttle2025",
-      borderColor: "#F59E0B",
-      gradient: "linear-gradient(165deg, #F59E0B, #000)",
-      url: null
-    },
-    {
-      image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=400&h=400&fit=crop",
-      title: "Evoque",
-      subtitle: "Cultural Extravaganza",
-      handle: "@evoque2025",
-      borderColor: "#ff66cc",
-      gradient: "linear-gradient(200deg, #ff66cc, #000)",
-      url: null
+  const [events, setEvents] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  const fetchEvents = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) {
+        console.error('Error fetching events:', error);
+        setLoading(false);
+        return;
+      }
+      
+      if (data) {
+        // Transform database events to match ChromaGrid format
+        const transformedEvents = data.map((event: any) => ({
+          image: event.image_url || "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=400&fit=crop",
+          title: event.name,
+          subtitle: event.description || "",
+          handle: event.instagram_handle ? `@${event.instagram_handle}` : `@${event.name.toLowerCase().replace(/\s+/g, '')}`,
+          instagramUrl: event.instagram_handle ? `https://instagram.com/${event.instagram_handle}` : null,
+          borderColor: event.color || "#8b5cf6",
+          gradient: `linear-gradient(145deg, ${event.color || '#8b5cf6'}, #000)`,
+          url: null
+        }));
+        setEvents(transformedEvents);
+      }
+      setLoading(false);
+    } catch (err) {
+      console.error('Unexpected error fetching events:', err);
+      setLoading(false);
     }
-  ];
+  };
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
@@ -80,17 +85,27 @@ export default function EventsPage() {
 
           {/* ChromaGrid Container */}
           <div className="flex-1 flex items-center justify-center pb-8 min-h-[600px]">
-            <div className="w-full max-w-[95vw] h-full flex items-center justify-center">
-              <ChromaGrid
-                items={events}
-                columns={4}
-                rows={1}
-                radius={250}
-                damping={0.45}
-                fadeOut={0.6}
-                ease="power3.out"
-              />
-            </div>
+            {loading ? (
+              <div className="text-purple-400 text-2xl">Loading events...</div>
+            ) : events.length === 0 ? (
+              <div className="text-center">
+                <div className="text-6xl mb-4 opacity-60">📅</div>
+                <p className="text-xl text-white/80 mb-2">No Events Yet</p>
+                <p className="text-white/60">Check back soon for upcoming events!</p>
+              </div>
+            ) : (
+              <div className="w-full max-w-[95vw] h-full flex items-center justify-center">
+                <ChromaGrid
+                  items={events}
+                  columns={4}
+                  rows={1}
+                  radius={250}
+                  damping={0.45}
+                  fadeOut={0.6}
+                  ease="power3.out"
+                />
+              </div>
+            )}
           </div>
 
           {/* Footer */}
