@@ -384,9 +384,14 @@ export default function SignupPage() {
                         {captcha.num1} + {captcha.num2} = ?
                       </div>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={captchaInput}
-                        onChange={(e) => setCaptchaInput(e.target.value)}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/[^0-9]/g, '');
+                          setCaptchaInput(value);
+                        }}
                         disabled={captchaVerified}
                         className="w-16 px-2 py-1.5 bg-black/60 border border-purple-500/30 rounded-lg text-purple-100 text-center text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 disabled:opacity-50"
                         placeholder="?"
