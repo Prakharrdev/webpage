@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-export default function AuthDebugPage() {
+function AuthDebugContent() {
   const searchParams = useSearchParams();
   const [session, setSession] = useState<any>(null);
   const [user, setUser] = useState<any>(null);
@@ -128,5 +128,17 @@ export default function AuthDebugPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AuthDebugPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <div className="text-purple-400">Loading debug info...</div>
+      </div>
+    }>
+      <AuthDebugContent />
+    </Suspense>
   );
 }
