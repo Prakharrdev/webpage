@@ -30,6 +30,28 @@ export default function DashboardPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  // Awards state
+  const [awards, setAwards] = useState<any[]>([]);
+  const [showAwardForm, setShowAwardForm] = useState(false);
+  const [editingAward, setEditingAward] = useState<any>(null);
+  const [awardForm, setAwardForm] = useState({
+    title: "",
+    category: "",
+    achievement: "",
+    year: new Date().getFullYear()
+  });
+
+  // Team state
+  const [teamMembers, setTeamMembers] = useState<any[]>([]);
+  const [showTeamForm, setShowTeamForm] = useState(false);
+  const [editingMember, setEditingMember] = useState<any>(null);
+  const [teamForm, setTeamForm] = useState({
+    name: "",
+    domain: "marketing",
+    role: "",
+    avatar_url: ""
+  });
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -54,6 +76,20 @@ export default function DashboardPage() {
   useEffect(() => {
     if (user && activeTab === "events") {
       fetchEvents();
+    }
+  }, [user, activeTab]);
+
+  // Fetch awards
+  useEffect(() => {
+    if (user && activeTab === "awards") {
+      fetchAwards();
+    }
+  }, [user, activeTab]);
+
+  // Fetch team members
+  useEffect(() => {
+    if (user && activeTab === "team") {
+      fetchTeamMembers();
     }
   }, [user, activeTab]);
 
@@ -212,6 +248,199 @@ export default function DashboardPage() {
     await supabase.auth.signOut();
     router.push("/login");
   };
+
+  // Awards functions
+  const fetchAwards = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('awards')
+        .select('*')
+        .order('year', { ascending: false });
+      
+      if (error) {
+        console.error('Error fetching awards:', error);
+        return;
+      }
+      
+      if (data) {
+        setAwards(data);
+      }
+    } catch (err) {
+      console.error('Unexpected error fetching awards:', err);
+    }
+  }, [supabase]);
+
+  const handleAwardSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      if (editingAward) {
+        // Update existing award
+        const { error } = await supabase
+          .from('awards')
+          .update(awardForm)
+          .eq('id', editingAward.id);
+        
+        if (error) {
+          console.error('Error updating award:', error);
+          alert(`Error updating award: ${error.message}`);
+          return;
+        }
+        
+        await fetchAwards();
+        resetAwardForm();
+      } else {
+        // Create new award
+        const { error } = await supabase
+          .from('awards')
+          .insert([awardForm]);
+        
+        if (error) {
+          console.error('Error creating award:', error);
+          alert(`Error creating award: ${error.message}`);
+          return;
+        }
+        
+        await fetchAwards();
+        resetAwardForm();
+      }
+    } catch (err) {
+      console.error('Unexpected error:', err);
+      alert(`Unexpected error: ${err}`);
+    }
+  }, [editingAward, awardForm, supabase, fetchAwards]);
+
+  const handleDeleteAward = useCallback(async (id: number) => {
+    if (confirm('Are you sure you want to delete this award?')) {
+      const { error } = await supabase
+        .from('awards')
+        .delete()
+        .eq('id', id);
+      
+      if (!error) {
+        await fetchAwards();
+      }
+    }
+  }, [supabase, fetchAwards]);
+
+  const handleEditAward = useCallback((award: any) => {
+    setEditingAward(award);
+    setAwardForm({
+      title: award.title,
+      category: award.category,
+      achievement: award.achievement,
+      year: award.year
+    });
+    setShowAwardForm(true);
+  }, []);
+
+  const resetAwardForm = useCallback(() => {
+    setAwardForm({
+      title: "",
+      category: "",
+      achievement: "",
+      year: new Date().getFullYear()
+    });
+    setEditingAward(null);
+    setShowAwardForm(false);
+  }, []);
+
+  // Team members functions
+  const fetchTeamMembers = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from('team_members')
+        .select('*')
+        .order('domain', { ascending: true })
+        .order('name', { ascending: true });
+      
+      if (error) {
+        console.error('Error fetching team members:', error);
+        return;
+      }
+      
+      if (data) {
+        setTeamMembers(data);
+      }
+    } catch (err) {
+      console.error('Unexpected error fetching team members:', err);
+    }
+  }, [supabase]);
+
+  const handleTeamSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    try {
+      if (editingMember) {
+        // Update existing member
+        const { error } = await supabase
+          .from('team_members')
+          .update(teamForm)
+          .eq('id', editingMember.id);
+        
+        if (error) {
+          console.error('Error updating team member:', error);
+          alert(`Error updating team member: ${error.message}`);
+          return;
+        }
+        
+        await fetchTeamMembers();
+        resetTeamForm();
+      } else {
+        // Create new member
+        const { error } = await supabase
+          .from('team_members')
+          .insert([teamForm]);
+        
+        if (error) {
+          console.error('Error creating team member:', error);
+          alert(`Error creating team member: ${error.message}`);
+          return;
+        }
+        
+        await fetchTeamMembers();
+        resetTeamForm();
+      }
+    } catch (err) {
+      console.error('Unexpected error:', err);
+      alert(`Unexpected error: ${err}`);
+    }
+  }, [editingMember, teamForm, supabase, fetchTeamMembers]);
+
+  const handleDeleteMember = useCallback(async (id: number) => {
+    if (confirm('Are you sure you want to delete this team member?')) {
+      const { error } = await supabase
+        .from('team_members')
+        .delete()
+        .eq('id', id);
+      
+      if (!error) {
+        await fetchTeamMembers();
+      }
+    }
+  }, [supabase, fetchTeamMembers]);
+
+  const handleEditMember = useCallback((member: any) => {
+    setEditingMember(member);
+    setTeamForm({
+      name: member.name,
+      domain: member.domain,
+      role: member.role,
+      avatar_url: member.avatar_url || ""
+    });
+    setShowTeamForm(true);
+  }, []);
+
+  const resetTeamForm = useCallback(() => {
+    setTeamForm({
+      name: "",
+      domain: "marketing",
+      role: "",
+      avatar_url: ""
+    });
+    setEditingMember(null);
+    setShowTeamForm(false);
+  }, []);
 
   // Memoize background to prevent re-renders
   const backgroundComponent = useMemo(() => {
@@ -493,28 +722,284 @@ export default function DashboardPage() {
 
             {activeTab === "team" && (
               <div>
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent mb-3">
-                  Manage Team Members
-                </h2>
-                <p className="text-white/60 mb-6 text-sm">Add or remove team members across different domains.</p>
-                <div className="bg-pink-600/10 border border-pink-500/20 rounded-lg p-10 text-center">
-                  <div className="text-6xl mb-4 opacity-60">👥</div>
-                  <p className="text-lg font-semibold text-white/80 mb-2">Team Management</p>
-                  <p className="text-sm text-white/50">Coming soon - Manage your team members here</p>
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
+                      Manage Team Members
+                    </h2>
+                    <p className="text-white/60 text-sm mt-1">Add, edit, or remove team members across different domains.</p>
+                  </div>
+                  <button
+                    onClick={() => setShowTeamForm(!showTeamForm)}
+                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold text-sm hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-150"
+                  >
+                    {showTeamForm ? '✕ Cancel' : '+ Add Member'}
+                  </button>
+                </div>
+
+                {/* Team Form */}
+                {showTeamForm && (
+                  <div className="bg-purple-600/10 border border-purple-500/30 rounded-lg p-6 mb-6">
+                    <h3 className="text-lg font-semibold text-white mb-4">
+                      {editingMember ? 'Edit Team Member' : 'Add New Team Member'}
+                    </h3>
+                    <form onSubmit={handleTeamSubmit} className="space-y-4">
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Name</label>
+                        <input
+                          type="text"
+                          value={teamForm.name}
+                          onChange={(e) => setTeamForm({ ...teamForm, name: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Domain</label>
+                        <select
+                          value={teamForm.domain}
+                          onChange={(e) => setTeamForm({ ...teamForm, domain: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          required
+                        >
+                          <option value="marketing">Marketing</option>
+                          <option value="events">Events</option>
+                          <option value="creatives">Creatives</option>
+                          <option value="web-dev">Web-Dev</option>
+                          <option value="logistics">Logistics</option>
+                          <option value="finance-registrations">Finance & Registrations</option>
+                          <option value="projects-research">Projects & Research</option>
+                          <option value="sponsorship-curations">Sponsorship & Curations</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Role</label>
+                        <input
+                          type="text"
+                          value={teamForm.role}
+                          onChange={(e) => setTeamForm({ ...teamForm, role: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          placeholder="e.g., Marketing Specialist, Web Developer"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Avatar URL</label>
+                        <input
+                          type="url"
+                          value={teamForm.avatar_url}
+                          onChange={(e) => setTeamForm({ ...teamForm, avatar_url: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          placeholder="https://api.dicebear.com/7.x/avataaars/svg?seed=YourName"
+                        />
+                        <p className="text-xs text-white/50 mt-1">
+                          Try: https://api.dicebear.com/7.x/avataaars/svg?seed={teamForm.name.replace(/\s+/g, '')}
+                        </p>
+                      </div>
+                      <div className="flex gap-3">
+                        <button
+                          type="submit"
+                          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:shadow-lg hover:shadow-purple-500/30 transition-all"
+                        >
+                          {editingMember ? 'Update Member' : 'Add Member'}
+                        </button>
+                        {editingMember && (
+                          <button
+                            type="button"
+                            onClick={resetTeamForm}
+                            className="px-6 py-2 bg-white/10 text-white rounded-lg font-semibold hover:bg-white/20 transition-all"
+                          >
+                            Cancel Edit
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </div>
+                )}
+
+                {/* Team Members List */}
+                <div className="space-y-4">
+                  {teamMembers.length === 0 ? (
+                    <div className="bg-pink-600/10 border border-pink-500/20 rounded-lg p-10 text-center">
+                      <div className="text-6xl mb-4 opacity-60">👥</div>
+                      <p className="text-lg font-semibold text-white/80 mb-2">No Team Members Yet</p>
+                      <p className="text-sm text-white/50">Click "Add Member" to add your first team member</p>
+                    </div>
+                  ) : (
+                    teamMembers.map((member) => (
+                      <div key={member.id} className="bg-white/5 border border-purple-500/20 rounded-lg p-4 hover:bg-white/10 transition-all">
+                        <div className="flex justify-between items-start">
+                          <div className="flex items-center gap-4 flex-1">
+                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-1 flex-shrink-0">
+                              <img
+                                src={member.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`}
+                                alt={member.name}
+                                className="w-full h-full rounded-full bg-black/20"
+                              />
+                            </div>
+                            <div>
+                              <h3 className="text-lg font-semibold text-white mb-1">{member.name}</h3>
+                              <p className="text-white/60 text-sm">{member.role}</p>
+                              <span className="inline-block mt-1 px-2 py-1 text-xs font-semibold bg-purple-600/30 text-purple-200 rounded-full">
+                                {member.domain}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex gap-2 ml-4">
+                            <button
+                              onClick={() => handleEditMember(member)}
+                              className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
+                              title="Edit"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleDeleteMember(member.id)}
+                              className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
+                              title="Delete"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}
 
             {activeTab === "awards" && (
               <div>
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent mb-3">
-                  Manage Awards
-                </h2>
-                <p className="text-white/60 mb-6 text-sm">Add or remove awards and achievements.</p>
-                <div className="bg-purple-600/10 border border-purple-500/20 rounded-lg p-10 text-center">
-                  <div className="text-6xl mb-4 opacity-60">🏆</div>
-                  <p className="text-lg font-semibold text-white/80 mb-2">Awards Management</p>
-                  <p className="text-sm text-white/50">Coming soon - Showcase your achievements here</p>
+                <div className="flex justify-between items-start mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
+                      Manage Awards
+                    </h2>
+                    <p className="text-white/60 text-sm mt-1">Add, edit, or remove awards and achievements.</p>
+                  </div>
+                  <button
+                    onClick={() => setShowAwardForm(!showAwardForm)}
+                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold text-sm hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-150"
+                  >
+                    {showAwardForm ? '✕ Cancel' : '+ Add Award'}
+                  </button>
+                </div>
+
+                {/* Award Form */}
+                {showAwardForm && (
+                  <div className="bg-purple-600/10 border border-purple-500/30 rounded-lg p-6 mb-6">
+                    <h3 className="text-lg font-semibold text-white mb-4">
+                      {editingAward ? 'Edit Award' : 'Create New Award'}
+                    </h3>
+                    <form onSubmit={handleAwardSubmit} className="space-y-4">
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Award Title</label>
+                        <input
+                          type="text"
+                          value={awardForm.title}
+                          onChange={(e) => setAwardForm({ ...awardForm, title: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Category</label>
+                        <input
+                          type="text"
+                          value={awardForm.category}
+                          onChange={(e) => setAwardForm({ ...awardForm, category: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          placeholder="e.g., Robotics Competition, Research"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Achievement</label>
+                        <input
+                          type="text"
+                          value={awardForm.achievement}
+                          onChange={(e) => setAwardForm({ ...awardForm, achievement: e.target.value })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          placeholder="e.g., 1st Place, Winner, Finalist"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-white/70 text-sm mb-2">Year</label>
+                        <input
+                          type="number"
+                          value={awardForm.year}
+                          onChange={(e) => setAwardForm({ ...awardForm, year: parseInt(e.target.value) })}
+                          className="w-full px-4 py-2 bg-black/40 border border-purple-500/30 rounded-lg text-white focus:outline-none focus:border-purple-500"
+                          min="2000"
+                          max="2100"
+                          required
+                        />
+                      </div>
+                      <div className="flex gap-3">
+                        <button
+                          type="submit"
+                          className="px-6 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg font-semibold hover:shadow-lg hover:shadow-purple-500/30 transition-all"
+                        >
+                          {editingAward ? 'Update Award' : 'Create Award'}
+                        </button>
+                        {editingAward && (
+                          <button
+                            type="button"
+                            onClick={resetAwardForm}
+                            className="px-6 py-2 bg-white/10 text-white rounded-lg font-semibold hover:bg-white/20 transition-all"
+                          >
+                            Cancel Edit
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </div>
+                )}
+
+                {/* Awards List */}
+                <div className="space-y-4">
+                  {awards.length === 0 ? (
+                    <div className="bg-purple-600/10 border border-purple-500/20 rounded-lg p-10 text-center">
+                      <div className="text-6xl mb-4 opacity-60">🏆</div>
+                      <p className="text-lg font-semibold text-white/80 mb-2">No Awards Yet</p>
+                      <p className="text-sm text-white/50">Click "Add Award" to create your first award</p>
+                    </div>
+                  ) : (
+                    awards.map((award) => (
+                      <div key={award.id} className="bg-white/5 border border-purple-500/20 rounded-lg p-4 hover:bg-white/10 transition-all">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="px-2 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full">
+                                {award.achievement}
+                              </span>
+                              <span className="text-white/50 text-sm">{award.year}</span>
+                            </div>
+                            <h3 className="text-lg font-semibold text-white mb-1">{award.title}</h3>
+                            <p className="text-white/60 text-sm">{award.category}</p>
+                          </div>
+                          <div className="flex gap-2 ml-4">
+                            <button
+                              onClick={() => handleEditAward(award)}
+                              className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
+                              title="Edit"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleDeleteAward(award.id)}
+                              className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
+                              title="Delete"
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

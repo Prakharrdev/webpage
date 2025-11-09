@@ -1,18 +1,33 @@
 "use client";
 
 import { GridScan } from "../../../components/GridScan";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createClient } from "../../../lib/supabase/client";
 
 export default function MarketingPage() {
-  const members = [
-    { id: 1, name: "Tanisha Jain", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=TanishaJain" },
-    { id: 2, name: "Ananya Kanwar", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=AnanyaKanwar" },
-    { id: 3, name: "Minissha Thakur", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=MinisshaThakur" },
-    { id: 4, name: "Aakriti Parab", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=AakritiParab" },
-    { id: 5, name: "Ishani Singh", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=IshaniSingh" },
-    { id: 6, name: "Deeksha Biyani", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=DeekshaBiyani" },
-    { id: 7, name: "Deetya Tripathi", role: "Marketing Specialist", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=DeetyaTripathi" }
-  ];
+  const [members, setMembers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  const fetchMembers = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from('team_members')
+      .select('*')
+      .eq('domain', 'marketing')
+      .order('name', { ascending: true });
+    
+    if (error) {
+      console.error('Error fetching team members:', error);
+    } else if (data) {
+      setMembers(data);
+    }
+    setLoading(false);
+  };
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
@@ -45,32 +60,42 @@ export default function MarketingPage() {
             <h1 className="text-6xl font-bold text-white mb-4 drop-shadow-[0_0_30px_rgba(139,92,246,0.5)]">
               Marketing
             </h1>
-            <p className="text-xl text-white/80">7 Members</p>
+            <p className="text-xl text-white/80">{loading ? 'Loading...' : `${members.length} Members`}</p>
           </div>
 
           {/* Members Grid */}
-          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {members.map((member) => (
-              <div
-                key={member.id}
-                className="group relative bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10 hover:border-purple-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 hover:scale-[1.02]"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-1 flex-shrink-0">
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full rounded-full bg-black/20"
-                    />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-white mb-1">{member.name}</h3>
-                    <p className="text-purple-300/80 text-sm">{member.role}</p>
+          {loading ? (
+            <div className="flex justify-center items-center min-h-[400px]">
+              <div className="text-purple-300 text-xl">Loading team members...</div>
+            </div>
+          ) : members.length === 0 ? (
+            <div className="flex justify-center items-center min-h-[400px]">
+              <div className="text-purple-300 text-xl">No team members found 👥</div>
+            </div>
+          ) : (
+            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {members.map((member) => (
+                <div
+                  key={member.id}
+                  className="group relative bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10 hover:border-purple-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20 hover:scale-[1.02]"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-1 flex-shrink-0">
+                      <img
+                        src={member.avatar_url}
+                        alt={member.name}
+                        className="w-full h-full rounded-full bg-black/20"
+                      />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold text-white mb-1">{member.name}</h3>
+                      <p className="text-purple-300/80 text-sm">{member.role}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
