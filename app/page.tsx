@@ -32,20 +32,20 @@ export default function WelcomePage() {
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
       {/* GridScan Background - Reduced Intensity */}
-      <div className="absolute inset-0 z-0 opacity-30">
+      <div className="absolute inset-0 z-0 opacity-35">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
           linesColor="#a78bfa"
           scanColor="#f0abfc"
-          gridScale={0.25}
-          lineJitter={0.012}
-          lineThickness={0.7}
-          scanOpacity={0.25}
-          scanGlow={0.5}
-          bloomIntensity={0.3}
-          noiseIntensity={0.008}
+          gridScale={0.2}
+          lineJitter={0.015}
+          lineThickness={1}
+          scanOpacity={0.35}
+          scanGlow={0.8}
+          bloomIntensity={0.4}
+          noiseIntensity={0.01}
         />
       </div>
 

@@ -239,10 +239,10 @@ export default function SignupPage() {
         gridScale={0.2}
         lineJitter={0.015}
         lineThickness={1}
-        scanOpacity={0.4}
+        scanOpacity={0.35}
         scanGlow={0.8}
         bloomIntensity={0.4}
-        noiseIntensity={0.012}
+        noiseIntensity={0.01}
       />
     </div>
   ), []);

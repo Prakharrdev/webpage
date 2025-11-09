@@ -140,7 +140,7 @@ export default function DashboardPage() {
     if (!mounted) return null;
     
     return (
-      <div className="absolute inset-0 z-0 opacity-30">
+      <div className="absolute inset-0 z-0 opacity-35">
         <GridScan
           enableWebcam={false}
           showPreview={false}
@@ -148,12 +148,12 @@ export default function DashboardPage() {
           linesColor="#a78bfa"
           scanColor="#f0abfc"
           gridScale={0.2}
-          lineJitter={0.012}
+          lineJitter={0.015}
           lineThickness={1}
           scanOpacity={0.35}
-          scanGlow={0.7}
-          bloomIntensity={0.3}
-          noiseIntensity={0.008}
+          scanGlow={0.8}
+          bloomIntensity={0.4}
+          noiseIntensity={0.01}
         />
       </div>
     );

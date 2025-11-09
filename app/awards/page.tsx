@@ -70,20 +70,20 @@ export default function AwardsPage() {
   return (
     <div className="fixed inset-0 w-full h-full bg-black overflow-hidden">
       {/* GridScan Background */}
-      <div className="absolute inset-0 z-0 opacity-60">
+      <div className="absolute inset-0 z-0 opacity-40">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
-          linesColor="#6750a2"
-          scanColor="#8b5cf6"
+          linesColor="#a78bfa"
+          scanColor="#f0abfc"
           gridScale={0.2}
           lineJitter={0.015}
-          lineThickness={0.8}
+          lineThickness={1}
           scanOpacity={0.35}
           scanGlow={0.8}
-          bloomIntensity={0.35}
-          noiseIntensity={0.012}
+          bloomIntensity={0.4}
+          noiseIntensity={0.01}
         />
       </div>
 

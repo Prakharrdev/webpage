@@ -52,15 +52,15 @@ export default function EventsPage() {
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
-          linesColor="#8b5cf6"
-          scanColor="#ff66cc"
+          linesColor="#a78bfa"
+          scanColor="#f0abfc"
           gridScale={0.2}
-          lineJitter={0.02}
+          lineJitter={0.015}
           lineThickness={1}
-          scanOpacity={0.6}
-          scanGlow={1.2}
-          bloomIntensity={0.6}
-          noiseIntensity={0.02}
+          scanOpacity={0.35}
+          scanGlow={0.8}
+          bloomIntensity={0.4}
+          noiseIntensity={0.01}
         />
       </div>
 

@@ -51,19 +51,19 @@ export default function TeamPage() {
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
       {/* GridScan Background */}
-      <div className="absolute inset-0 z-0 opacity-60">
+      <div className="absolute inset-0 z-0 opacity-40">
         <GridScan
           enableWebcam={false}
           showPreview={false}
           enablePost={true}
-          linesColor="#8b5cf6"
-          scanColor="#ff66cc"
+          linesColor="#9333ea"
+          scanColor="#ec4899"
           gridScale={0.2}
           lineJitter={0.015}
-          lineThickness={0.8}
-          scanOpacity={0.3}
+          lineThickness={1}
+          scanOpacity={0.35}
           scanGlow={0.8}
-          bloomIntensity={0.3}
+          bloomIntensity={0.4}
           noiseIntensity={0.01}
         />
       </div>
