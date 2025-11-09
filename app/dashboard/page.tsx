@@ -40,6 +40,7 @@ export default function DashboardPage() {
     achievement: "",
     year: new Date().getFullYear()
   });
+  const [expandedYears, setExpandedYears] = useState<number[]>([]);
 
   // Team state
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
@@ -1015,8 +1016,8 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                {/* Awards List */}
-                <div className="space-y-4">
+                {/* Awards List - Grouped by Year with Dropdowns */}
+                <div className="space-y-3">
                   {awards.length === 0 ? (
                     <div className="bg-purple-600/10 border border-purple-500/20 rounded-lg p-10 text-center">
                       <div className="text-6xl mb-4 opacity-60">🏆</div>
@@ -1024,38 +1025,96 @@ export default function DashboardPage() {
                       <p className="text-sm text-white/50">Click "Add Award" to create your first award</p>
                     </div>
                   ) : (
-                    awards.map((award) => (
-                      <div key={award.id} className="bg-white/5 border border-purple-500/20 rounded-lg p-4 hover:bg-white/10 transition-all">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <span className="px-2 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full">
-                                {award.achievement}
-                              </span>
-                              <span className="text-white/50 text-sm">{award.year}</span>
-                            </div>
-                            <h3 className="text-lg font-semibold text-white mb-1">{award.title}</h3>
-                            <p className="text-white/60 text-sm">{award.category}</p>
-                          </div>
-                          <div className="flex gap-2 ml-4">
+                    (() => {
+                      // Group awards by year
+                      const awardsByYear = awards.reduce((acc, award) => {
+                        const year = award.year;
+                        if (!acc[year]) {
+                          acc[year] = [];
+                        }
+                        acc[year].push(award);
+                        return acc;
+                      }, {} as Record<number, any[]>);
+
+                      const years = Object.keys(awardsByYear)
+                        .map(Number)
+                        .sort((a, b) => b - a); // Sort years descending
+
+                      const toggleYear = (year: number) => {
+                        setExpandedYears(prev => 
+                          prev.includes(year) 
+                            ? prev.filter(y => y !== year)
+                            : [...prev, year]
+                        );
+                      };
+
+                      return years.map((year) => {
+                        const isExpanded = expandedYears.includes(year);
+                        const yearAwards = awardsByYear[year];
+                        
+                        return (
+                          <div key={year} className="bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden">
+                            {/* Year Header - Clickable */}
                             <button
-                              onClick={() => handleEditAward(award)}
-                              className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
-                              title="Edit"
+                              onClick={() => toggleYear(year)}
+                              className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-all"
                             >
-                              ✏️
+                              <div className="flex items-center gap-3">
+                                <span className="text-purple-300 text-xl transition-transform duration-200" style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>
+                                  ▶
+                                </span>
+                                <h3 className="text-lg font-bold text-white">
+                                  {year}
+                                </h3>
+                                <span className="text-sm font-normal text-purple-300 bg-purple-600/30 px-2 py-1 rounded-full">
+                                  {yearAwards.length}
+                                </span>
+                              </div>
                             </button>
-                            <button
-                              onClick={() => handleDeleteAward(award.id)}
-                              className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
-                              title="Delete"
-                            >
-                              🗑️
-                            </button>
+                            
+                            {/* Collapsible Content */}
+                            {isExpanded && (
+                              <div className="px-4 pb-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                                {yearAwards.map((award: any, index: number) => (
+                                  <div key={award.id} className="bg-black/20 border border-purple-500/10 rounded-lg p-3 hover:bg-black/30 transition-all">
+                                    <div className="flex justify-between items-start">
+                                      <div className="flex items-start gap-3 flex-1">
+                                        <span className="text-white/50 text-sm font-mono w-6 mt-1">{index + 1}.</span>
+                                        <div className="flex-1">
+                                          <div className="flex items-center gap-2 mb-2">
+                                            <span className="px-2 py-1 text-xs font-semibold bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full">
+                                              {award.achievement}
+                                            </span>
+                                          </div>
+                                          <h4 className="text-base font-semibold text-white mb-1">{award.title}</h4>
+                                          <p className="text-white/60 text-sm">{award.category}</p>
+                                        </div>
+                                      </div>
+                                      <div className="flex gap-2 ml-4">
+                                        <button
+                                          onClick={() => handleEditAward(award)}
+                                          className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
+                                          title="Edit"
+                                        >
+                                          ✏️
+                                        </button>
+                                        <button
+                                          onClick={() => handleDeleteAward(award.id)}
+                                          className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
+                                          title="Delete"
+                                        >
+                                          🗑️
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      </div>
-                    ))
+                        );
+                      });
+                    })()
                   )}
                 </div>
               </div>
