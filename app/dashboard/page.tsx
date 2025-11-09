@@ -51,6 +51,7 @@ export default function DashboardPage() {
     role: "",
     avatar_url: ""
   });
+  const [expandedDomains, setExpandedDomains] = useState<string[]>([]);
 
   useEffect(() => {
     setMounted(true);
@@ -817,8 +818,8 @@ export default function DashboardPage() {
                   </div>
                 )}
 
-                {/* Team Members List */}
-                <div className="space-y-4">
+                {/* Team Members List - Grouped by Domain with Dropdowns */}
+                <div className="space-y-3">
                   {teamMembers.length === 0 ? (
                     <div className="bg-pink-600/10 border border-pink-500/20 rounded-lg p-10 text-center">
                       <div className="text-6xl mb-4 opacity-60">👥</div>
@@ -826,44 +827,100 @@ export default function DashboardPage() {
                       <p className="text-sm text-white/50">Click "Add Member" to add your first team member</p>
                     </div>
                   ) : (
-                    teamMembers.map((member) => (
-                      <div key={member.id} className="bg-white/5 border border-purple-500/20 rounded-lg p-4 hover:bg-white/10 transition-all">
-                        <div className="flex justify-between items-start">
-                          <div className="flex items-center gap-4 flex-1">
-                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-1 flex-shrink-0">
-                              <img
-                                src={member.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`}
-                                alt={member.name}
-                                className="w-full h-full rounded-full bg-black/20"
-                              />
-                            </div>
-                            <div>
-                              <h3 className="text-lg font-semibold text-white mb-1">{member.name}</h3>
-                              <p className="text-white/60 text-sm">{member.role}</p>
-                              <span className="inline-block mt-1 px-2 py-1 text-xs font-semibold bg-purple-600/30 text-purple-200 rounded-full">
-                                {member.domain}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex gap-2 ml-4">
+                    (() => {
+                      // Group members by domain
+                      const domains = [
+                        { id: 'marketing', name: 'Marketing' },
+                        { id: 'events', name: 'Events' },
+                        { id: 'creatives', name: 'Creatives' },
+                        { id: 'web-dev', name: 'Web-Dev' },
+                        { id: 'logistics', name: 'Logistics' },
+                        { id: 'finance-registrations', name: 'Finance & Registrations' },
+                        { id: 'projects-research', name: 'Projects & Research' },
+                        { id: 'sponsorship-curations', name: 'Sponsorship & Curations' }
+                      ];
+
+                      const membersByDomain = domains.map(domain => ({
+                        ...domain,
+                        members: teamMembers.filter(m => m.domain === domain.id)
+                      })).filter(domain => domain.members.length > 0);
+
+                      const toggleDomain = (domainId: string) => {
+                        setExpandedDomains(prev => 
+                          prev.includes(domainId) 
+                            ? prev.filter(id => id !== domainId)
+                            : [...prev, domainId]
+                        );
+                      };
+
+                      return membersByDomain.map((domain) => {
+                        const isExpanded = expandedDomains.includes(domain.id);
+                        
+                        return (
+                          <div key={domain.id} className="bg-white/5 border border-purple-500/20 rounded-lg overflow-hidden">
+                            {/* Domain Header - Clickable */}
                             <button
-                              onClick={() => handleEditMember(member)}
-                              className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
-                              title="Edit"
+                              onClick={() => toggleDomain(domain.id)}
+                              className="w-full flex items-center justify-between p-4 hover:bg-white/5 transition-all"
                             >
-                              ✏️
+                              <div className="flex items-center gap-3">
+                                <span className="text-purple-300 text-xl transition-transform duration-200" style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}>
+                                  ▶
+                                </span>
+                                <h3 className="text-lg font-bold text-white">
+                                  {domain.name}
+                                </h3>
+                                <span className="text-sm font-normal text-purple-300 bg-purple-600/30 px-2 py-1 rounded-full">
+                                  {domain.members.length}
+                                </span>
+                              </div>
                             </button>
-                            <button
-                              onClick={() => handleDeleteMember(member.id)}
-                              className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
-                              title="Delete"
-                            >
-                              🗑️
-                            </button>
+                            
+                            {/* Collapsible Content */}
+                            {isExpanded && (
+                              <div className="px-4 pb-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                                {domain.members.map((member, index) => (
+                                  <div key={member.id} className="bg-black/20 border border-purple-500/10 rounded-lg p-3 hover:bg-black/30 transition-all">
+                                    <div className="flex justify-between items-center">
+                                      <div className="flex items-center gap-3 flex-1">
+                                        <span className="text-white/50 text-sm font-mono w-6">{index + 1}.</span>
+                                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-0.5 flex-shrink-0">
+                                          <img
+                                            src={member.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`}
+                                            alt={member.name}
+                                            className="w-full h-full rounded-full bg-black/20"
+                                          />
+                                        </div>
+                                        <div>
+                                          <h4 className="text-base font-semibold text-white">{member.name}</h4>
+                                          <p className="text-white/60 text-sm">{member.role}</p>
+                                        </div>
+                                      </div>
+                                      <div className="flex gap-2 ml-4">
+                                        <button
+                                          onClick={() => handleEditMember(member)}
+                                          className="p-2 text-purple-300 hover:text-purple-200 hover:bg-purple-500/20 rounded-lg transition-all"
+                                          title="Edit"
+                                        >
+                                          ✏️
+                                        </button>
+                                        <button
+                                          onClick={() => handleDeleteMember(member.id)}
+                                          className="p-2 text-pink-300 hover:text-pink-200 hover:bg-pink-500/20 rounded-lg transition-all"
+                                          title="Delete"
+                                        >
+                                          🗑️
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      </div>
-                    ))
+                        );
+                      });
+                    })()
                   )}
                 </div>
               </div>
