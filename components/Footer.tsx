@@ -29,19 +29,19 @@ const Footer: React.FC = () => {
           <div className="text-center">
             <h4 className="text-white/80 font-semibold mb-3 text-sm">Contact Us</h4>
             <a 
-              href="mailto:SIGBED@mujacm.com" 
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=acm.sigbed@muj.manipal.edu" target="_blank" 
               className="text-purple-400 hover:text-pink-400 transition-colors text-sm inline-flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                 <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
               </svg>
-              SIGBED@mujacm.com
+              acm.sigbed@muj.manipal.edu
             </a>
             {/* Social Links */}
             <div className="flex justify-center gap-4 mt-4">
               <a 
-                href="https://instagram.com/sigbed_acm_muj" 
+                href="https://www.instagram.com/acmsigbed_muj/" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-white/60 hover:text-pink-400 transition-colors"
@@ -52,7 +52,7 @@ const Footer: React.FC = () => {
                 </svg>
               </a>
               <a 
-                href="https://linkedin.com/company/sigbed-acm-muj" 
+                href="https://www.linkedin.com/company/muj-acm-sigbed/" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-white/60 hover:text-blue-400 transition-colors"
@@ -68,7 +68,14 @@ const Footer: React.FC = () => {
           {/* Developer Credit */}
           <div className="text-center md:text-right">
             <h4 className="text-white/80 font-semibold mb-3 text-sm">Designed & Developed by</h4>
-            <p className="text-purple-400 font-medium mb-2">Prakharrdev</p>
+            <a 
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=prakhar06.work@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-purple-400 hover:text-pink-400 font-medium mb-2 inline-block transition-colors"
+            >
+              Prakharrdev
+            </a>
             <div className="flex justify-center md:justify-end gap-4">
               <a 
                 href="https://github.com/Prakharrdev" 
