@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
-import { motion, HTMLMotionProps } from 'motion/react';
+import { motion } from 'framer-motion';
+import type { HTMLMotionProps } from 'framer-motion';
 
 interface DecryptedTextProps extends HTMLMotionProps<'span'> {
   text: string;
