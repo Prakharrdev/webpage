@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DecryptedText from "../components/DecryptedText";
+import { useRouter } from "next/navigation";
 import TextType from "../components/TextType";
 import { GridScan } from "../components/GridScan";
 import HeroButton from "../components/HeroButton";
@@ -9,6 +9,7 @@ import HeroButton from "../components/HeroButton";
 export default function WelcomePage() {
   const [showSubtitle, setShowSubtitle] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     // Show subtitle after SIGBED completes (approx 1.2s for 6 chars at 200ms)
@@ -18,7 +19,7 @@ export default function WelcomePage() {
     
     // Auto-redirect after 8 seconds for smoother experience
     const redirectTimer = setTimeout(() => {
-      window.location.href = '/home';
+      router.push('/home');
     }, 8000);
     
     return () => {
@@ -26,7 +27,7 @@ export default function WelcomePage() {
       clearTimeout(descTimer);
       clearTimeout(redirectTimer);
     };
-  }, []);
+  }, [router]);
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black">
@@ -65,6 +66,7 @@ export default function WelcomePage() {
                 cursorCharacter="_"
                 cursorClassName="text-purple-400"
                 loop={false}
+                as="span"
                 className="inline-block"
               />
             </h1>
@@ -80,6 +82,7 @@ export default function WelcomePage() {
                     typingSpeed={80}
                     showCursor={false}
                     loop={false}
+                    as="span"
                     className="inline-block"
                   />
                 </h2>
@@ -91,6 +94,7 @@ export default function WelcomePage() {
                     initialDelay={1200}
                     showCursor={false}
                     loop={false}
+                    as="span"
                     className="inline-block"
                   />
                 </p>
@@ -107,6 +111,7 @@ export default function WelcomePage() {
                   typingSpeed={60}
                   showCursor={false}
                   loop={false}
+                  as="span"
                   className="inline-block"
                 />
               </p>

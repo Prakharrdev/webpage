@@ -171,10 +171,10 @@ export default function LoginPage() {
         scanColor="#f0abfc"
         gridScale={0.2}
         lineJitter={0.015}
-        lineThickness={1}
-        scanOpacity={0.4}
+        lineThickness={0.8}
+        scanOpacity={0.3}
         scanGlow={0.8}
-        bloomIntensity={0.4}
+        bloomIntensity={0.5}
         noiseIntensity={0.012}
       />
     </div>
