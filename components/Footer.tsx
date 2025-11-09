@@ -10,10 +10,17 @@ const Footer: React.FC = () => {
           
           {/* Brand & Home Link */}
           <div className="text-center md:text-left">
-            <Link href="/home" className="inline-block">
-              <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-2 hover:from-purple-300 hover:to-pink-300 transition-all">
-                SIGBED
-              </h3>
+            <Link href="/home" className="inline-block group">
+              <div className="flex items-center gap-3 mb-2">
+                <img 
+                  src="/logo.svg" 
+                  alt="SIGBED ACM Logo" 
+                  className="h-8 w-8 object-contain group-hover:scale-110 transition-transform"
+                />
+                <h3 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 group-hover:from-purple-300 group-hover:to-pink-300 transition-all">
+                  SIGBED
+                </h3>
+              </div>
             </Link>
             <p className="text-white/60 text-sm">Embedded Systems Excellence</p>
           </div>

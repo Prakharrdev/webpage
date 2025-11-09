@@ -193,7 +193,14 @@ export default function LoginPage() {
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-purple-500/5 to-pink-500/5 pointer-events-none"></div>
             
             <div className="relative z-10">
-              <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 mb-1 text-center drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]">
+              {/* Logo */}
+          <div className="flex justify-center mb-3">
+            <img 
+              src="/logo.svg" 
+              alt="SIGBED ACM Logo" 
+              className="h-16 w-16 object-contain"
+            />
+          </div>              <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 mb-1 text-center drop-shadow-[0_0_20px_rgba(168,85,247,0.4)]">
                 SIGBED ACM Login
               </h2>
               <p className="text-purple-300/60 text-center mb-4 text-xs">Access the dashboard</p>

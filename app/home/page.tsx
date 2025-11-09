@@ -48,8 +48,8 @@ export default function Home() {
       {/* Navigation Bar - Top */}
       <div className="relative z-50 w-full">
         <PillNav
-          logo="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%238b5cf6'/%3E%3C/svg%3E"
-          logoAlt="Home"
+          logo="/logo.svg"
+          logoAlt="SIGBED ACM Logo"
           items={navItems}
           baseColor="rgba(11, 18, 32, 0.9)"
           pillColor="#8b5cf6"

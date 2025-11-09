@@ -180,11 +180,18 @@ export default function DashboardPage() {
         {/* Header */}
         <div className="bg-black/40 backdrop-blur-md border-b border-purple-500/20 sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-8 py-6 flex justify-between items-center">
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-transparent mb-2">
-                Admin Dashboard
-              </h1>
-              <p className="text-purple-200/70 text-sm font-medium">Welcome back, <span className="text-pink-300">{user?.email}</span></p>
+            <div className="flex items-center gap-4">
+              <img 
+                src="/logo.svg" 
+                alt="SIGBED ACM Logo" 
+                className="h-12 w-12 object-contain"
+              />
+              <div>
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-transparent mb-2">
+                  Admin Dashboard
+                </h1>
+                <p className="text-purple-200/70 text-sm font-medium">Welcome back, <span className="text-pink-300">{user?.email}</span></p>
+              </div>
             </div>
             <div className="flex gap-3">
               <a
